@@ -44,7 +44,7 @@ IDshield will allow the administrator to define master tables with tree structur
 * `app`: mandatory, the application for which this tree applies
 * `treename`: mandatory, string, all nodes of a single tree will have the same value for this column. Examples will be `region`, `dept`, `rank`, `prodcategory`, *etc*
 * `id`: mandatory, unique integer, assigned by the system, starting with `1`
-* `parent`: mandatory, integer, pointing to another row in the tree which is its parent. For root nodes, the value here will be `0`
+* `parent`: mandatory, integer, pointing to another row in the tree which is its parent. For top-level nodes, the value here will be `0`
 * `shortname`: mandatory, one-word string, lower-case, indicating the short name of the node, *e.g.* `northam`, `guangzhou` or `sectionhd` for North America, Guangzhou or Section Head
 * `longname`: mandatory, string, mixed-case, for information and readability purposes, *e.g.* `North America` or `Senior Lead Engineer`
 * various administrative and tracking fields for audit trail purposes
