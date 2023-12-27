@@ -40,6 +40,8 @@ joe.pesci:   (vouchereditnodate,  vouchertype=retailsales, limit=(amt,20000))
 joe.pesci:   (vouchernewfull,     vouchertype=retailsales, limit=(amt,20000))
 ```
 
+# Representing capabilities in JSON
+
 We can now move from the particular to the general. If we generalise the example of Mr Pesci's capabilities. We can now say that a qualified capability has
 * one raw capability
 * zero or more scope constraints
