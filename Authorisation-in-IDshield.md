@@ -1,8 +1,6 @@
-# Authorization architecture, design and implementation
+Over the last decade, we have moved from bespoke authentication and authorization design and implementation to Keycloak and IDshield. With all this comes a new view about the architecture of authorization data, and its implementation.
 
-It's 2023. Trump may become President of God's Own Country next year. We have moved from bespoke authentication and authorization design and implementation to Keycloak and IDshield. With all this comes a new view about the architecture of authorization data, and its implementation.
-
-## Authorisation information
+# Authorisation information
 
 This information specifies what a user can and cannot do. It has four dimensions:
 * **Raw capability**: this specifies if the user can perform a specific operation. In implementation, it maps on to a web service call (WSC). Can user X call WSC Y?
@@ -108,7 +106,7 @@ This may mean that the user has the `vouchernewfull` raw capability, which allow
 * only for voucher values less than or equal to 20,000 in whatever is the currency
 * only for vouchers younger than or equal to 30 days, which means there is a cap on how far back-dated the new vouchers may be
 
-## Using the authorisation information: `authz_check()`
+# Using the authorisation information: `authz_check()`
 
 A function called `authz_check()` will go through a user's `usercaps` data structure and decide whether there is any qualified capability in her `caplist` which matches the access being attempted.
 
@@ -150,7 +148,7 @@ The matching operation will return the list of matching elements from the `capli
 
 The application code which called `authz_check()` will now scan the entries returned, and will apply any constraints indicated by them. For instance, two users may attempt a `voucherview` operation, but one user may have a qualified capability with `"scope": [{"region": "N"}]` and the other user may not have any `"region"` constraint. In that case, the business logic will receive the matching capabilities list from `authz_check()`, and in the first user's case, will see the `"region"` constraint, and will pull out only the matching subset of vouchers to show the user. In the second user's case, the business logic must query the database and pull out all vouchers which exist, since there is no visibility constraint. This is to be done *by the business logic*, not by the authorisation module.
 
-## How `authz_check()` works
+# How `authz_check()` works
 
 The function will take one parameter, `opreq`, and will return *(i)* a boolean to indicate whether the request is allowed, and *(ii)* an array of one or more qualified capabilities which match `opreq`. This array will be of length zero if the first response is `false`.
 
@@ -246,7 +244,7 @@ func authz_check(opreq, trace)
 end   // func authz_check()
 ```
 
-## Variety of constraint variables
+# Variety of constraint variables
 
 The examples above have dealt with voucher operations including viewing, editing, and creation. For those operations, the list of constraint variables were
 * voucher type
@@ -260,3 +258,12 @@ For an entirely different operation, say viewing of MIS reports of sales data, t
 So, for voucher-related capabilities, one set of constraint variables are applied, and for sales report viewing, a totally different set of variables apply. These can be keyed to the capability:
 * for `voucherview`, `vouchereditfull`, `vouchereditnondate`, `vouchernew`, the voucher type is a constraint variable
 * for `salesreport`, the user's department ID is a constraint variable
+
+# Trees of visibility
+
+In business applications, users and data objects are often attached to nodes in a tree. For instance
+* branches of a large nationwide retail chain may belong to state-wise groups, and states may be grouped in five zones: north, south, east, west, and central.
+* sales data for a branch is attached to the branch, but due to the tree of geographical organisation, this sales data is also part of the state and the zone in which the branch resides
+* a user may be attached to a zone as a zonal head, in which case she will have access to all sales data of all branches, and all states, of her zone
+
+Thus, data objects (in this example, sales data) and users (in this case, the manager who is at a zonal level, or branch level) are attached to different nodes in a single geographical-organisation tree, and their visibility to data depends on where in the tree they are.
