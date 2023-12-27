@@ -10,10 +10,29 @@ All capabilities assigned to users are typically an n-tuple with one raw capabil
 * `realm`: mandatory, as per Keycloak realm identifiers
 * `shortname`: mandatory, unique (within the realm) string, one-word all-lower-case name for the capability
 * `longname`: mandatory, string, human-readable descriptive text
-* `scopes`: mandatory, array of one-word strings, names of the scope attributes which are permissible against this capability
-* `limits`: mandatory, array of one-word strings, the names of the limit attributes which are possible against this capability
+* `scopes`: optional, a JSON block containing an array of objects. If this field is NULL, it means that qualified capabilities with this raw capability will never have any `scope` entries. The JSON block structure is documented below.
+* `limits`: optional, an array of one-word strings, names of the limit attributes which are permitted against this capability. If this is NULL, it means that any qualified capability with this raw capability will never have `limit` entries.
 * `newname`: optional, string, one-word all-lower-case, name of another capability, if a remapping is implemented
 * various administrative and audit-trail related fields
+
+The `scopes` JSON block will be an array of objects as follows:
+``` json
+"scopes": [
+    {"vouchertype": "scalar"},
+    {"dept": "tree/departments"},
+    {"zone": "tree/regions"},
+    {"prodtype": "scalar"}
+]
+```
+In this example, the array has objects with two types of values:
+* `scalar`, neaning that the value of this term in any `scope` array will be any one lower-case word
+* `tree/XXX`, meaning that the value of this term will always be the path to a node in the tree `XXX`
+
+This means that any term called `dept` in the `scope` array of any capability will always be an object with two fields, of the form:
+``` json
+    {"tree": "departments", "dept": "/sales/govtsales"}
+```
+In other words, whenever the term called `dept` appears in any capability or any `opreq`, it must contain a path to a node from the `departnemts` tree.
 
 The `newname` column is only used in cases when two capabilities mean the same thing. This is useful when for some reason the name of a capability is being deprecated and a new capability is being added in its place, but the authorisation database has lots of entries with the old name. In such cases, entries in the `rawcaps` table with `shortname` of `A` and `B` may both coexist, but if the record for `A` has `newname == B`, then it means that the capability `A` is deprecated. This means that when IDshield loads `usercaps` and `groupcaps` from backing store, it will replace all occurrences of `A` in its cache with `B` and treat the two as identical. When it sees any occurrence of `A` in any `opreq` of any `authz_check()` call, it will replace it with `B`. Thus, all internal processing will treat `A` as `B`.
 
