@@ -1,0 +1,13 @@
+IDshield is an extended version of Keycloak, which builds upon the impressive feature set of Keycloak without forking the Keycloak code. This allows IDshield to take advantage of all improvements and bug fixes in Keycloak. 
+
+IDshield adds significant functionality, which we have implemented in a manner which does not interfere with Keycloak. Keycloak uses a relational database, and we have used a separate database for the additional features we have added.
+
+IDshield operates as a separate service, which business applications access through a REST API. In IDshield, Keycloak offers many web service calls, which are directly accessed by the client application. The additional services implemented separately by IDshield offer an additional set of web service calls.
+
+# Client library
+
+IDshield provides a client library, written (in the current release) in Go, to allow a business application written in Go to perform authorisation checks for an operation attempted by a user. The `authz_check()` function is provided by a Go package and executes in the address space of the client application. It maintains a cache of user capabilities in its memory, shared across all threads of the Go process, thus allowing all the threads of a web service call framework like Gin or Remiges Alya to share the cache and improve performance. This function accesses IDshield tables through web service calls to the IDshield service, and the database is indirectly accessed through these calls.
+
+# Data store
+
+The user table and group table of IDshield is stored in Keycloak's database. Keycloak stores the capability data structure for each user in its user table (see 
