@@ -154,21 +154,32 @@ The application code which called `authz_check()` will now scan the entries retu
 
 The function will take one parameter, `opreq`, and will return *(i)* a boolean to indicate whether the request is allowed, and *(ii)* an array of one or more qualified capabilities which match `opreq`. This array will be of length zero if the first response is `false`.
 
+The function will also take a boolean called `trace` which, if `true`, will return a trace of the capability-matching sequence. The pseudo-code uses two functions `traceinit()` and `traceappend()` which will only do something if `trace` is `true`.
+
 ```
-func authz_check(opreq)
+func authz_check(opreq, trace)
         returns boolean permitted
                 caplist matchingcaps
 
+    traceinit()
+
     thiscaplist=get this user's caplist from in-memory cache
+    traceappend("caplist:", thiscaplist)
+
     if caplist is not there in the cache or if it has expired then
         load from backing store
         insert into cache with an expiry time
+        traceappend("loaded caplist")
+    else
+        traceappend("caplist cache hit, expiry timestamp XXX")
     endif
 
     matchingcaps = []     // empty array of qualified capabilities
-    for each qualifiedcap in caplist do
+    for each qualifiedcap in thiscaplist do
+        traceappend("Now processing qualifiedcap: ", qualifiedcap)
         if qualifiedcap.cap is absent in opreq.capneeded then
             // we must skip this capability, because the cap itself doesn't match
+            traceappend("qualifiedcap.cap does not match")
             break out of for-loop
         endif
 
@@ -178,10 +189,15 @@ func authz_check(opreq)
         // check each entry in the scope arrays for mismatch
         //
         for each scopeentry in qualifiedcap.scope do
+            traceappend("qualifiedcap.scopeentry: ", scopeentry)
             if the corresponding entry is present in opreq then
+                traceappend("qualifiedcap.scopeentry present")
                 if the two values do not match then
+                    traceappend("qualifiedcap.scopeentry no match: XXX YYY")
                     entrymatches = false
                     break out of for-loop
+                else
+                    traceappend("qualifiedcap.scopeentry match: XXX")
                 endif
             endif
         endfor
@@ -189,6 +205,7 @@ func authz_check(opreq)
         if entrymatches == false then
             // if the scope list itself threw up a mismatch, why
             // bother trying to match the limit list?
+            traceappend("qualifiedcap.scope section nomatch, breaking out")
             break out of for-loop
         endfor
 
@@ -196,10 +213,15 @@ func authz_check(opreq)
         // check each entry in the limit array for mismatch
         //
         for each limitentry in qualifiedcap.limit do
+            traceappend("qualifiedcap.limitentry: ", limitentry)
             if the corresponding entry is present in opreq then
+                traceappend("qualifiedcap.limitentry present")
                 if the value in opreq > the value in limitentry then
+                    traceappend("qualifiedcap.limitentry exceeded: XXX YYY")
                     entrymatches = false
                     break out of for-loop
+                else
+                    traceappend("qualifiedcap.limitentry satisfied: XXX YYY")
                 endif
             endif
         endfor
@@ -210,13 +232,16 @@ func authz_check(opreq)
         //
         if entrymatches == true then
             append qualifiedcap to matchingcaps
+            traceappend("adding to matchingcaps", qualifiedcap)
         endif
     endfor    // for each qualifiedcap in caplist
 
     if matchingcaps has one or more entries then
-        return "true" and matchingcaps array
+        traceappend("operation permitted: ", matchingcaps)
+        return "true", matchingcaps array, and optional tracelist
     else
-        return "false" and matchingcaps empty array
+        traceappend("operation denied")
+        return "false", empty matchingcaps array and optional tracelist
     endif
 end   // func authz_check()
 ```
