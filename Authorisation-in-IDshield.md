@@ -259,7 +259,7 @@ So, for voucher-related capabilities, one set of constraint variables are applie
 * for `voucherview`, `vouchereditfull`, `vouchereditnondate`, `vouchernew`, the voucher type is a constraint variable
 * for `salesreport`, the user's department ID is a constraint variable
 
-# Trees of visibility
+# Trees of access
 
 In business applications, users and data objects are often attached to nodes in a tree. For instance
 * branches of a large nationwide retail chain may belong to state-wise groups, and states may be grouped in five zones: north, south, east, west, and central.
@@ -267,3 +267,11 @@ In business applications, users and data objects are often attached to nodes in 
 * a user may be attached to a zone as a zonal head, in which case she will have access to all sales data of all branches, and all states, of her zone
 
 Thus, data objects (in this example, sales data) and users (in this case, the manager who is at a zonal level, or branch level) are attached to different nodes in a single geographical-organisation tree, and their visibility to data depends on where in the tree they are.
+
+This sort of tree-structured access is applicable both for viewing data and for operating on objects. For instance, a zonal manager may update the bank account details of any branch in her zone, but not in other zones.
+
+IDshield authorization must support tree structures for visibility and access control. This is done in the following way.
+
+* IDshield will support any number of trees, defined by the administrator who sets up the authorisation architecture for an application. For instance, one tree could capture the geographical organisation of branches, another could capture the reporting structure of officers (what is commonly called the organisation chart), a third could capture a product hierarchy (for instance, the Chemicals Division will list a set of chemicals and chemical products they manufacture, the Cosmetics Division will list cosmetics products, and so on, and sales data may be attached to various nodes in this tree for access purposes).
+* The value of an attribute in the `scope` list of a capability may specify a node in a tree, *e.g.* a capability may say `"region": "/northam/alaska"`, thereby indicating that the capability grants the user access to only the Alaska sub-region of the North America region.
+* The value of an attribute in the `scope` list of an `opreq` may also specify a node in a tree, for instance, user `joe.pesci` may have `"region: "/northam"` meaning that he has rights over the entire North America region for a certain operation.
