@@ -2,7 +2,22 @@ IDshield is built as an extended version of Keycloak, with functionality which d
 
 Keycloak deals with users, groups and access rights, and has a lot of tables. Therefore Keycloak needs its own database and stores data in these tables. IDshield needs a few tables which are not present in Keycloak, and therefore our code uses a separate database to avoid any interference with present and future versions of Keycloak.
 
-# `datatrees`: trees in which users and data objects are organised
+# `rawcaps`: list of raw capabilities
+
+All capabilities assigned to users are typically an n-tuple with one raw capability, zero or more `scope` constraints and zero or more `limit` constraints. The names of the raw capabilities needs to be stored in a master table for sanity check purposes when authorization rules are updated. Against each raw capability will be listed the list of permitted `scope` attributes and `limit` attributes.
+
+* `id`: mandatory, internally generated unique integer
+* `realm`: mandatory, as per Keycloak realm identifiers
+* `shortname`: mandatory, unique (within the realm) string, one-word all-lower-case name for the capability
+* `longname`: mandatory, string, human-readable descriptive text
+* `scopes`: mandatory, array of one-word strings, names of the scope attributes which are permissible against this capability
+* `limits`: mandatory, array of one-word strings, the names of the limit attributes which are possible against this capability
+* `newname`: optional, string, one-word all-lower-case, name of another capability, if a remapping is implemented
+* various administrative and audit-trail related fields
+
+The `newname` column is only used in cases when two capabilities mean the same thing. This is useful when for some reason the name of a capability is being deprecated and a new capability is being added in its place, but the authorisation database has lots of entries with the old name.
+
+# `datatrees`: information trees
 
 IDshield will allow the administrator to define master tables with tree structures as described in [[Authorisation-in-IDshield]]. Each tree will have a unique name. Each row in the master table will define a node in a tree. All nodes of all trees will be kept in a single master table. The table structure will be
 * `treename`: mandatory, string, all nodes of a single tree will have the same value for this column. Examples will be `region`, `dept`, `rank`, `prodcategory`, *etc*
