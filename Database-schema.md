@@ -2,7 +2,7 @@ IDshield is built as an extended version of Keycloak, with functionality which d
 
 Keycloak deals with users, groups and access rights, and has a lot of tables. Therefore Keycloak needs its own database and stores data in these tables. IDshield needs a few tables which are not present in Keycloak, and therefore our code uses a separate database to avoid any interference with present and future versions of Keycloak.
 
-# `rawcaps`: list of raw capabilities
+# `rawcaps`: raw capabilities
 
 All capabilities assigned to users are typically an n-tuple with one raw capability, zero or more `scope` constraints and zero or more `limit` constraints. The names of the raw capabilities needs to be stored in a master table for sanity check purposes when authorization rules are updated. Against each raw capability will be listed the list of permitted `scope` attributes and `limit` attributes.
 
