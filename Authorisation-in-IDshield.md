@@ -283,3 +283,26 @@ IDshield will allow the administrator to define master tables with these tree st
 * `shortname`: mandatory, one-word string, lower-case, indicating the short name of the node, *e.g.* `northam`, `guangzhou` or `sectionhd` for North America, Guangzhou or Section Head
 * `longname`: mandatory, string, mixed-case, for information and readability purposes, *e.g.* `North America` or `Senior Lead Engineer`
 * various administrative and tracking fields for audit trail purposes
+
+In use, the tree attributes will only occur in the `scope` arrays of `opreq` or `caplist`.
+A non-tree entry in the `scope` array looks like this, as given in examples above:
+``` json
+        {"vouchertype": "bulksales"},
+```
+If an entry refers to a node in a tree, then the entry in the array will look like this:
+``` json
+        {"tree": "zones", "region": "/northam/il/chicago"}
+```
+It will have two fields, and one field will always be called `"tree"`. The value of this attribute will be the name of the tree, as given in the `treename` column of the tree master table in IDshield. The other field will have any name, but its value will strictly be the *path to* one of the nodes in that specific tree named in `tree`. In this example, the second field is called `region`, but it could have easily been called `zone` or `branch` or anything else, provided that `usercap` and `opreq` use the same field name for matching purposes. The value of `region` above is `/northam/il/chicago`, which means that there *must be* a tree in IDshield named `zones`, and in that tree, there must be a node with `shortname == northam` whose `parent` value is `0`. There *must be* a node with `shortname` == il` with parent ID must refer to the entry called `northam`. And there *must be* a node with `shortname == chicago` with parent ID pointing to `il`.
+
+Such members may occur in the `scope` arrays of both `opreq` and `caplist`.
+
+An example may be given to illustrate the matching process in `authz_check()`. Suppose a user wishes to edit a voucher, and the voucher belongs to the Arlington Heights branch, which happens to be in the Illinois state of the US. And this user has been granted various capabilities, one of which is for voucher edit, for all vouchers for all areas of the state of Illinois. In that case, the `opreq` may contain an entry in its `scope` with this value:
+``` json
+        {"tree": "regions", "region": "/northam/us/il/arlingtonht"}
+```
+and the capability in IDshield for this user will contain a capability whose `scope` array will have
+``` json
+        {"tree": "regions", "region": "/northam/us/il"}
+```
+In that case, `authz_check()` will match the two intelligently, and deduce that the user's capability allows him to operate on all vouchers at a higher node than the current voucher, in which case the current voucher is included in the tree of access granted to this user. In that case, permission may be granted.
