@@ -15,7 +15,7 @@ All capabilities assigned to users are typically an n-tuple with one raw capabil
 * `newname`: optional, string, one-word all-lower-case, name of another capability, if a remapping is implemented
 * various administrative and audit-trail related fields
 
-The `newname` column is only used in cases when two capabilities mean the same thing. This is useful when for some reason the name of a capability is being deprecated and a new capability is being added in its place, but the authorisation database has lots of entries with the old name.
+The `newname` column is only used in cases when two capabilities mean the same thing. This is useful when for some reason the name of a capability is being deprecated and a new capability is being added in its place, but the authorisation database has lots of entries with the old name. In such cases, entries in the `rawcaps` table with `shortname` of `A` and `B` may both coexist, but if the record for `A` has `newname == B`, then it means that the capability `A` is deprecated. This means that when IDshield loads `usercaps` and `groupcaps` from backing store, it will replace all occurrences of `A` in its cache with `B` and treat the two as identical. When it sees any occurrence of `A` in any `opreq` of any `authz_check()` call, it will replace it with `B`. Thus, all internal processing will treat `A` as `B`.
 
 # `datatrees`: information trees
 
