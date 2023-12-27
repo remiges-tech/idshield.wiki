@@ -4,7 +4,7 @@ Keycloak deals with users, groups and access rights, and has a lot of tables. Th
 
 # `datatrees`: trees in which users and data objects are organised
 
-IDshield will allow the administrator to define master tables with tree structures. Each tree will have a unique name. Each row in the master table will define a node in a tree. All nodes of all trees will be kept in a single master table. The table structure will be
+IDshield will allow the administrator to define master tables with tree structures as described in [[Authorisation-in-IDshield]]. Each tree will have a unique name. Each row in the master table will define a node in a tree. All nodes of all trees will be kept in a single master table. The table structure will be
 * `treename`: mandatory, string, all nodes of a single tree will have the same value for this column. Examples will be `region`, `dept`, `rank`, `prodcategory`, *etc*
 * `id`: mandatory, unique integer, assigned by the system, starting with `1`
 * `parent`: mandatory, integer, pointing to another row in the tree which is its parent. For root nodes, the value here will be `0`
