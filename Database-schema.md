@@ -26,3 +26,5 @@ IDshield will allow the administrator to define master tables with tree structur
 * `shortname`: mandatory, one-word string, lower-case, indicating the short name of the node, *e.g.* `northam`, `guangzhou` or `sectionhd` for North America, Guangzhou or Section Head
 * `longname`: mandatory, string, mixed-case, for information and readability purposes, *e.g.* `North America` or `Senior Lead Engineer`
 * various administrative and tracking fields for audit trail purposes
+
+This representation of trees of nodes eliminates any restriction on tree depth, or on the number or specific purpose of trees. Each organisation may define trees of nodes as it sees fit, and attach capabilities and data objects against each node.
