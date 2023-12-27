@@ -10,4 +10,6 @@ IDshield provides a client library, written (in the current release) in Go, to a
 
 # Data store
 
-The user table and group table of IDshield is stored in Keycloak's database. Keycloak stores the capability data structure for each user in its user table (see 
+The user table and group table of IDshield is stored in Keycloak's database. Keycloak stores the capability data structure for each user ([the JSON data structure](Authorisation-in-IDshield#representing-capabilities-in-json) is specified) in its user table and for each group in its group table. IDshield uses Keycloak as a repository of this authorisation information, but does its own checks by scanning the data. This is required because the features expected by complex business applications are not supported by Keycloak directly.
+
+The `authz_check()` function operates in the client applications's address space, makes web service calls to the IDshield service to load user and group capability data into its in-memory cache, and then operates from this data.
