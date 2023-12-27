@@ -5,7 +5,7 @@ Over the last decade, we have moved from bespoke authentication and authorizatio
 This information specifies what a user can and cannot do. It has four dimensions:
 * **Raw capability**: this specifies if the user can perform a specific operation. In implementation, it maps on to a web service call (WSC). Can user X call WSC Y?
 * **Visibility constraints**: this specifies whether the user can see all data in a specific table or for a specific call (*e.g.* all sales data) and if not, then which subsets can he see? This is equivalent to doing a `SELECT` on a table and using the visibility constraints for a `WHERE` clause. For instance, user X can see all sales data and user Y can see only North Zone data. In other words, the visibility constraint defines the scope of the access right.
-* **Attribute constraints**: this specifies whether the user can see/edit all the attributes (or columns, in DB parlance) of a class of entities, or can only see a subset. For instance, some privileged users can see the full employee list with all attributes, but most users are not allowed to see the salary data. So, there are restrictions on certain restricted attributes. We can then divide the list of attributes into a general-access set and a privileged set.
+* **Attribute constraints**: this specifies whether the user can see/edit all the attributes (or columns, in DB parlance) of a class of entities, or can only see a subset. For instance, some privileged users can see the full employee list whttps://github.com/remiges-tech/idshield/wiki/Authorisation-in-IDshield/_editith all attributes, but most users are not allowed to see the salary data. So, there are restrictions on certain restricted attributes. We can then divide the list of attributes into a general-access set and a privileged set.
 * **Value constraints**: this specifies whether a user's access is restricted to certain value limits of certain quantitative fields. For instance, a junior manager is permitted to approve an invoice with a total value less than a million dollars, whereas a vice president can approve invoices of up to ten million.
 
 Combining all these, we can make a sample statement like this: Mister Joe Pesci can do voucher edits (he has the `voucheredit` **capability**) for vouchers of only retail sales (**visibility constraint** based on voucher type) whose value is less than $20,000 (**value constraint**). And while he does so, he is not permitted to change the date of the voucher (**attribute constraint**).
@@ -305,4 +305,18 @@ and the capability in IDshield for this user will contain a capability whose `sc
 ``` json
         {"tree": "regions", "region": "/northam/us/il"}
 ```
-In that case, `authz_check()` will match the two intelligently, and deduce that the user's capability allows him to operate on all vouchers at a higher node than the current voucher, in which case the current voucher is included in the tree of access granted to this user. In that case, permission may be granted.
+In that case, `authz_check()` will match the two intelligently, and deduce that the user's capability allows him to operate on all vouchers at a higher node (Illinois) than the current voucher (Arlington Heights), in which case the current voucher is included in the tree of access granted to this user. In that case, other conditions permitting, permission may be granted.
+
+# Groups (or roles)
+
+So far, all our discussions have applied to qualified capabilities which are assigned to named users. IDshield also supports capabilities assigned to groups of users.
+
+When a `usercaps` object is defined in the system, it applies to a named user. A nearly identical object will be supported, called `groupcaps`, which will have the following differences with `usercaps`:
+* Instead of a `user` field, there will be a `group` field, whose name will be the name of a group
+* In the `caplist` array, the `cap` field will be optional.
+
+When a user attempts to perform an operation, the system will first construct the effective list of capabilities for that user by merging her `usercaps` object with the `groupcaps` objects of all groups of which she is a member. This merging is done as per the following algorithm:
+* If there is a qualified capability in the `usercaps` whose `cap` matches that of an entry in `groupcaps`, then all the entries from the `scope` array and `limit` array from the `groupcaps` entry are imported into the effective `caplist`. In this process, if there is an entry in the `usercaps` entry whose name matches that of the `groupcaps` entry, then the `usercaps` entry will be retained and the `groupcaps` entry will be discarded.
+* If there is an entry in the `groupcaps` list which has no `cap` field, then its `scope` and `limit` array entries will all be merged into **all** the entries in `usercaps`. Even during this merging, if there are entries with the same name, then the entry in the `usercaps` will take precedence over the entry from `groupcaps`.
+
+This merging operation will be performed only once for each user, and then the effective `caplist` for the user will be cached in memory, thus ensuring high performance. The algorithm for `authz_check()` described above will not be modified at all to support groups, since the entire process of integrating groups into the authorization architecture is done by a merging process at the start of the `authz_check()`, and the actual term-by-term matching process does not change at all.
