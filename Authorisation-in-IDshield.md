@@ -303,11 +303,13 @@ An example may be given to illustrate the matching process in `authz_check()`. S
 ``` json
         {"tree": "regions", "region": "/northam/us/il/arlingtonht"}
 ```
-and the capability in IDshield for this user will contain a capability whose `scope` array will have
+and the `usercaps` in IDshield for this user will contain a capability whose `scope` array will have
 ``` json
         {"tree": "regions", "region": "/northam/us/il"}
 ```
 In that case, `authz_check()` will match the two intelligently, and deduce that the user's capability allows him to operate on all vouchers at a higher node (Illinois) than the current voucher (Arlington Heights), in which case the current voucher is included in the tree of access granted to this user. In that case, other conditions permitting, permission may be granted.
+
+The database schema for storing these trees is given [in this wiki section](Database-schema#datatrees-information-trees).
 
 # Groups (or roles)
 
