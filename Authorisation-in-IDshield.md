@@ -275,3 +275,11 @@ IDshield authorization must support tree structures for visibility and access co
 * IDshield will support any number of trees, defined by the administrator who sets up the authorisation architecture for an application. For instance, one tree could capture the geographical organisation of branches, another could capture the reporting structure of officers (what is commonly called the organisation chart), a third could capture a product hierarchy (for instance, the Chemicals Division will list a set of chemicals and chemical products they manufacture, the Cosmetics Division will list cosmetics products, and so on, and sales data may be attached to various nodes in this tree for access purposes).
 * The value of an attribute in the `scope` list of a capability may specify a node in a tree, *e.g.* a capability may say `"region": "/northam/alaska"`, thereby indicating that the capability grants the user access to only the Alaska sub-region of the North America region.
 * The value of an attribute in the `scope` list of an `opreq` may also specify a node in a tree, for instance, user `joe.pesci` may have `"region: "/northam"` meaning that he has rights over the entire North America region for a certain operation.
+
+IDshield will allow the administrator to define master tables with these tree structures. Each tree will have a unique name. Each row in the master table will define a node in a tree. All nodes of all trees will be kept in a single master table. The table structure will be
+* `treename`: mandatory, string, all nodes of a single tree will have the same value for this column. Examples will be `region`, `dept`, `rank`, `prodcategory`, *etc*
+* `id`: mandatory, unique integer, assigned by the system, starting with `1`
+* `parent`: mandatory, integer, pointing to another row in the tree which is its parent. For root nodes, the value here will be `0`
+* `shortname`: mandatory, one-word string, lower-case, indicating the short name of the node, *e.g.* `northam`, `guangzhou` or `sectionhd` for North America, Guangzhou or Section Head
+* `longname`: mandatory, string, mixed-case, for information and readability purposes, *e.g.* `North America` or `Senior Lead Engineer`
+* various administrative and tracking fields for audit trail purposes
