@@ -50,3 +50,5 @@ IDshield will allow the administrator to define master tables with tree structur
 * various administrative and tracking fields for audit trail purposes
 
 This representation of trees of nodes eliminates any restriction on tree depth, or on the number or specific purpose of trees. Each organisation may define trees of nodes as it sees fit, and attach capabilities and data objects against each node.
+
+All rows which have the same value for the `(realm,app,treename)` tuple together define one tree. A tree can have many top-level nodes (`parent == 0`).
