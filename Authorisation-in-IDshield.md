@@ -108,7 +108,7 @@ This may mean that the user has the `vouchernewfull` raw capability, which allow
 * only for voucher values less than or equal to 20,000 in whatever is the currency
 * only for vouchers younger than or equal to 30 days, which means there is a cap on how far back-dated the new vouchers may be
 
-# Using the authorisation information: `authz_check()`
+# Performing an authorisation check with IDshield
 
 A function called `authz_check()` will go through a user's `usercaps` data structure and decide whether there is any qualified capability in her `caplist` which matches the access being attempted.
 
