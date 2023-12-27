@@ -166,7 +166,16 @@ func authz_check(opreq, trace)
 
     if caplist is not there in the cache or if it has expired then
         load from backing store
-        insert into cache with an expiry time
+        if this user is a member of groups, then
+            for each such group do
+                load groupcaps of the group
+                merge the groupcap entries into the usercap of this user
+                traceappend("merged groupcap from", groupname)
+            endfor
+        else
+            traceappend("no groups found for user", username)
+        endif
+        insert the merged effective caplist into cache with an expiry time
         traceappend("loaded caplist")
     else
         traceappend("caplist cache hit, expiry timestamp XXX")
@@ -276,13 +285,6 @@ IDshield authorization must support tree structures for visibility and access co
 * The value of an attribute in the `scope` list of a capability may specify a node in a tree, *e.g.* a capability may say `"region": "/northam/alaska"`, thereby indicating that the capability grants the user access to only the Alaska sub-region of the North America region.
 * The value of an attribute in the `scope` list of an `opreq` may also specify a node in a tree, for instance, user `joe.pesci` may have `"region: "/northam"` meaning that he has rights over the entire North America region for a certain operation.
 
-IDshield will allow the administrator to define master tables with these tree structures. Each tree will have a unique name. Each row in the master table will define a node in a tree. All nodes of all trees will be kept in a single master table. The table structure will be
-* `treename`: mandatory, string, all nodes of a single tree will have the same value for this column. Examples will be `region`, `dept`, `rank`, `prodcategory`, *etc*
-* `id`: mandatory, unique integer, assigned by the system, starting with `1`
-* `parent`: mandatory, integer, pointing to another row in the tree which is its parent. For root nodes, the value here will be `0`
-* `shortname`: mandatory, one-word string, lower-case, indicating the short name of the node, *e.g.* `northam`, `guangzhou` or `sectionhd` for North America, Guangzhou or Section Head
-* `longname`: mandatory, string, mixed-case, for information and readability purposes, *e.g.* `North America` or `Senior Lead Engineer`
-* various administrative and tracking fields for audit trail purposes
 
 In use, the tree attributes will only occur in the `scope` arrays of `opreq` or `caplist`.
 A non-tree entry in the `scope` array looks like this, as given in examples above:
