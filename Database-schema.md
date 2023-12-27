@@ -1,0 +1,3 @@
+IDshield is built as an extended version of Keycloak, with functionality which does not exist in Keycloak.
+
+Keycloak deals with users, groups and access rights, and has a lot of tables. Therefore Keycloak needs its own database and stores data in these tables. IDshield needs a few tables which are not present in Keycloak, and therefore our code uses a separate database to avoid any interference with present and future versions of Keycloak.
