@@ -20,3 +20,9 @@ All these operations will purge the local cache of `caplist` objects.
 The user table and group table of IDshield is stored in Keycloak's database. Keycloak stores the capability data structure for each user ([the JSON data structure](Authorisation-in-IDshield#representing-capabilities-in-json) is specified) in its user table and for each group in its group table. IDshield uses Keycloak as a repository of this authorisation information, but does its own checks by scanning the data. This is required because the features expected by complex business applications are not supported by Keycloak directly.
 
 The `authz_check()` function operates in the client applications's address space, makes web service calls to the IDshield service to load user and group capability data into its in-memory cache, and then operates from this data.
+
+# Limits are integers
+
+The `limit` array has attribute-value pairs, where the values are upper limits of fields which the user can see or set. The commonest example is that certain users are allowed to enter sales orders of value less than INR (or USD or EUR) 100,000. So, the `limit` array will have `{"soamt": 100000}`.
+
+These limit values will always only be integers in IDshield, to allow exact less-than-or-equal-to matching. Allowing these values to be floating points would have allowed client organisations to set limits like INR 25,000.50, but this flexibility is not available. The `opreq` data structure too will carry limit values in integer form. When the application code is dealing with an attribute whose values are inherently floating point, like ratings on a scale of 1 to 5 or other attributes with range of 0 to 1, then the application code must devise a tactic to convert these to integers before setting constraints in IDshield. One approach may be to multiply the real-world values by 10 or 100 and then round off the result to make integers.
