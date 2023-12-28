@@ -282,33 +282,32 @@ Thus, data objects (in this example, sales data) and users (in this case, the ma
 
 This sort of tree-structured access is applicable both for viewing data and for operating on objects. For instance, a zonal manager may update the bank account details of any branch in her zone, but not in other zones.
 
-IDshield authorization must support tree structures for visibility and access control. This is done in the following way.
+IDshield authorization supports tree structures for visibility and access control. This is done in the following way.
 
 * IDshield will support any number of trees, defined by the administrator who sets up the authorisation architecture for an application. For instance, one tree could capture the geographical organisation of branches, another could capture the reporting structure of officers (what is commonly called the organisation chart), a third could capture a product hierarchy (for instance, the Chemicals Division will list a set of chemicals and chemical products they manufacture, the Cosmetics Division will list cosmetics products, and so on, and sales data may be attached to various nodes in this tree for access purposes).
 * The value of an attribute in the `scope` list of a capability may specify a node in a tree, *e.g.* a capability may say `"region": "/northam/alaska"`, thereby indicating that the capability grants the user access to only the Alaska sub-region of the North America region.
 * The value of an attribute in the `scope` list of an `opreq` may also specify a node in a tree, for instance, user `joe.pesci` may have `"region: "/northam"` meaning that he has rights over the entire North America region for a certain operation.
 
 
-In use, the tree attributes will only occur in the `scope` arrays of `opreq` or `caplist`.
-A non-tree entry in the `scope` array looks like this, as given in examples above:
+In use, the tree attributes will only occur in the `scope` arrays of `opreq` or `caplist`, not in the `limit` arrays. A non-tree entry in the `scope` array looks like this, as given in examples above:
 ``` json
         {"vouchertype": "bulksales"},
 ```
 If an entry refers to a node in a tree, then the entry in the array will look like this:
 ``` json
-        {"tree": "zones", "region": "/northam/il/chicago"}
+        {"region": "/zones/northam/il/chicago"}
 ```
-It will have two fields, and one field will always be called `"tree"`. The value of this attribute will be the name of the tree, as given in the `treename` column of [the tree master table in IDshield](Database-schema#datatrees-information-trees). The other field will have any name, but its value will strictly be the *path to* one of the nodes in that specific tree named in `tree`. In this example, the second field is called `region`, but it could have easily been called `zone` or `branch` or anything else, provided that `usercap` and `opreq` use the same field name for matching purposes. The value of `region` above is `/northam/il/chicago`, which means that there *must be* a tree in IDshield named `zones`, and in that tree, there must be a node with `shortname == northam` whose `parent` value is `0`. There *must be* a node with `shortname == il` with parent ID must refer to the entry called `northam`. And there *must be* a node with `shortname == chicago` with parent ID pointing to `il`.
+The value of the field will always start with a `/`, and will have one or more `/` characters in the string. The first word after the first `/` will be the tree name (in this case, `zone`), as given in the `treename` column of [the tree master table in IDshield](Database-schema#datatrees-information-trees). The rest of the string (in this case, `'northam/il/chicago`) will strictly be the *path to* one of the nodes in that specific tree. In this example, this means that there *must be* a tree in IDshield named `zones`, and in that tree, there must be a node with `shortname == northam` whose `parent` value is `0`. There *must be* a node with `shortname == il` whose parent ID must refer to the entry called `northam`. And there *must be* a node with `shortname == chicago` with parent ID pointing to `il`.
 
 Such members may occur in the `scope` arrays of both `opreq` and `caplist`.
 
 An example may be given to illustrate the matching process in `authz_check()`. Suppose a user wishes to edit a voucher, and the voucher belongs to the Arlington Heights branch, which happens to be in the Illinois state of the US. And this user has been granted various capabilities, one of which is for voucher edit, for all vouchers for all areas of the state of Illinois. In that case, the `opreq` may contain an entry in its `scope` with this value:
 ``` json
-        {"tree": "regions", "region": "/northam/us/il/arlingtonht"}
+        {"region": "/regions/northam/us/il/arlingtonht"}
 ```
 and the `usercaps` in IDshield for this user will contain a capability whose `scope` array will have
 ``` json
-        {"tree": "regions", "region": "/northam/us/il"}
+        {"region": "/regions/northam/us/il"}
 ```
 In that case, `authz_check()` will match the two intelligently, and deduce that the user's capability allows him to operate on all vouchers at a higher node (Illinois) than the current voucher (Arlington Heights), in which case the current voucher is included in the tree of access granted to this user. In that case, other conditions permitting, permission may be granted.
 
