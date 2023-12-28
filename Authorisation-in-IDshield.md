@@ -158,9 +158,9 @@ The function will also take a boolean called `trace` which, if `true`, will retu
 
 ```
 func authz_check(opreq, trace)
-        returns boolean permitted
-                caplist matchingcaps
-                traceinfo  tracedata
+        returns permitted bool
+                caplist   MatchingCaplist_t
+                tracedata AuthzChk_tracedata_t
 
     traceinit()
 
