@@ -102,8 +102,28 @@ type opReq_t struct {
 ```
 The data structure contains the user name in `user`, a list of raw capability names in `capNeeded`, and the set of scope and limit parameters which are properties of the operation being attempted. For instance, if an attempt is being made to view the sales data of the company, then the `capNeeded` array may contain raw capabilities like `salesrptfull` and `salesrptsummary`. The `scope` field may contain constraints like `zone=north` to indicate that data of a specific zone is being requested.
 
+The `opreq` data object must specify a username in `user`, and must have at least one capability name in the `capNeeded` array. The `scope` and `limit` constraint sets may be empty.
+
 This data is passed to `authz_check()` which matches the details against the capabilities the user holds and returns the following details:
 * whether the operation is permitted
 * the constraints and qualifications under which the operation is permitted
 * trace data, if any, to describe in detail the capabilities which were traversed to arrive at the final response
 
+### The matching `caplist` from `authz_check()`
+
+After `authz_check()` checks the operation request against the user's capabilities, it returns a list of capabilities which matched the operating attempted. This means that if multiple qualified capabilities matched the parameters of the request, then all of them will be returned.
+
+``` golang
+type QualifiedCap_t struct {
+    Cap   string
+    Scope scope_t
+    Limit limit_t
+}
+type MatchingCaplist_t []QualifiedCap_t
+```
+Thus, `MatchingCaplist_t` holds an array of qualified capabilities, each of which contains
+* one raw capability
+* one set of scope constraints
+* one set of quantitative limit constraints
+
+This list will have zero length in case `authz_check()` returns a permission-denied response. If the array returned has one or more elements, then it is up to the application code to interpret the results and decide how the operation will be executed and with what scope and visibility constraints.
