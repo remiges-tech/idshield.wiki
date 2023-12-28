@@ -41,6 +41,8 @@ One challenge with a cluster-wide version number is about persistence of the val
 
 If the application code is essentially a set of web services, then a special web service call may be implemented in each instance of the application code just to invalidate the cache. Any operation which updates the authorisation data of users or groups, or changes user-group mappings, can make this web service call to each instance of the application code, telling it to discard all cached data. This approach obviates the need to poll a cluster-wide persistent version number, but it requires a mechanism by which the purge-pushing code can discover all instances of the cache and make calls to all of them.
 
+It may be a good engg decision to implement a web service call to purge the cache, irrespective of what other cache management mechanisms are chosen. It may be useful to debug system behaviour and get an application instance to a known state.
+
 # Limits are integers
 
 The `limit` array has attribute-value pairs, where the values are upper limits of fields which the user can see or set. The commonest example is that certain users are allowed to enter sales orders of value less than INR (or USD or EUR) 100,000. So, the `limit` array will have `{"soamt": 100000}`.
