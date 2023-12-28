@@ -17,9 +17,19 @@ All these operations will purge the local cache of `caplist` objects.
 
 # Data store
 
-The user table and group table of IDshield is stored in Keycloak's database. Keycloak stores the capability data structure for each user ([the JSON data structure](Authorisation-in-IDshield#representing-capabilities-in-json) is specified) in its user table and for each group in its group table. IDshield uses Keycloak as a repository of this authorisation information, but does its own checks by scanning the data. This is required because the features expected by complex business applications are not supported by Keycloak directly.
+The user table and group table of IDshield is stored in Keycloak's database. Keycloak stores the capability data structure for each user ([the JSON data structure](Authorisation-in-IDshield#representing-capabilities-in-json) is specified elsewhere) in its user table and for each group in its group table. IDshield uses Keycloak as a repository of this authorisation information, but does its own checks by scanning the data. This is required because the features expected by complex business applications are not supported by Keycloak directly.
 
 The `authz_check()` function operates in the client applications's address space, makes web service calls to the IDshield service to load user and group capability data into its in-memory cache, and then operates from this data.
+
+# Cache consistency
+
+IDshield inherently assumes that it will work in a distributed environment, and the business application too may operate on a cluster of servers or containers. In such cases, each instance of the application code will have its own local `caplist` cache, and when one instance makes calls to IDshield which change a user's capabilities, the change needs to be propagated to other instances.
+
+One solution is to have a conservative cache expiry setting and load the data from IDshield into the local cache for each entry after it expires. The consistency of such data replicas is inversely proportional to how conservative the timeout is, and is therefore inversely proportional to the benefits of cacheing. The advantage of this approach is that only one cache entry is discarded when it expires, and the other entries remain active.
+
+Another approach is to have a single global integer as a version number in a network-wide cache (REDIS) which is incremented (using the REDIS `INCR` operation) whenever any part of the application updates any capability data or user-group membership in IDshield. All other instances of the application can then look up this network-wide version number frequently, and if it has incremented since it was last polled, the local cache will be entirely purged. This will make the cache consistency operation expensive, since each purge will be followed by a full reload of all data, but may work better in a scenario where changes to the authorisation data may happen at long intervals.
+
+The network-wide version number does not extend easily to a set of version numbers, one per user, because a capability update in a group will require all version numbers of all user-members of the group to be incremented, leading to a more complex cache consistency protocol.
 
 # Limits are integers
 
