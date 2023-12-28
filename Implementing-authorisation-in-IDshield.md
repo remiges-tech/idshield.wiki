@@ -27,7 +27,7 @@ IDshield inherently assumes that it will work in a distributed environment, and 
 
 ### Expiry times for individual entries
 
-One solution is to have a conservative cache timeout expiry setting and reload the data into the local cache for each entry after it expires. The consistency of such data replicas is inversely proportional to how conservative the timeout is, and is therefore inversely proportional to the benefits of cacheing. The advantage of this approach is that only one cache entry is discarded when it expires, and the other entries remain active.
+One solution is to have a conservative cache timeout expiry setting and reload the data into the local cache for each entry after it expires. The consistency of such data replicas is inversely proportional to how conservative the timeout is, and is therefore inversely proportional to the benefits of cacheing. The advantages of this approach are *(i)* only one cache entry is discarded when it expires, and the other entries remain active, and *(ii)* no cluster-wide synchronisation tools or mechanisms are needed.
 
 ### Global version number
 
