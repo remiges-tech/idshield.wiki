@@ -25,11 +25,17 @@ The `authz_check()` function operates in the client applications's address space
 
 IDshield inherently assumes that it will work in a distributed environment, and the business application too may operate on a cluster of servers or containers. In such cases, each instance of the application code will have its own local `caplist` cache, and when one instance makes calls to IDshield which change a user's capabilities, the change needs to be propagated to other instances.
 
+### Expiry times for individual entries
+
 One solution is to have a conservative cache timeout expiry setting and reload the data into the local cache for each entry after it expires. The consistency of such data replicas is inversely proportional to how conservative the timeout is, and is therefore inversely proportional to the benefits of cacheing. The advantage of this approach is that only one cache entry is discarded when it expires, and the other entries remain active.
 
-Another approach is to have a single global integer as a version number in a network-wide cache (REDIS) which is incremented (using the REDIS `INCR` operation) whenever any part of the application updates any capability data or user-group membership in IDshield. All other instances of the application can then look up this network-wide version number frequently, and if it has incremented since it was last polled, the local cache will be entirely purged. This will make the cache reload operation expensive, since each purge will be followed by a full reload of all data, but may work better in a scenario where changes to the authorisation data may happen at long intervals. Since the global version number will be less expensive to poll than a cache reload, it may be polled more frequently, perhaps once a minute, and the cache entries themselves may be given much longer expiry times like hours or days.
+### Global version number
+
+Another approach is to have a single global integer as a version number in a network-wide cache (REDIS) which is incremented (using the REDIS `INCR` operation) whenever any part of the application updates any capability data or user-group membership in IDshield. (The `etcd` system may be used instead of REDIS.) All other instances of the application can then look up this network-wide version number frequently, and if it has incremented since it was last polled, the local cache will be entirely purged. This will make the cache reload operation expensive, since each purge will be followed by a full reload of all data, but may work better in a scenario where changes to the authorisation data may happen at long intervals. Since the global version number will be less expensive to poll than a cache reload, it may be polled more frequently, perhaps once a minute, and the cache entries themselves may be given much longer expiry times like hours or days.
 
 The single global version number does not extend easily to a set of version numbers, one per user, because a capability update in a group will require all version numbers of all user-members of the group to be incremented, leading to a more complex cache consistency protocol.
+
+One challenge with a cluster-wide version number is about persistence of the value across restarts and system crashes. REDIS is not good at this, `etcd` is better. If we have any reason to suspect that this persistence in reliable storage is not dependable, then the polling code which runs in each cache and polls the central version number must be designed to purge its local cache on detection of any change in the version number, positive or negative.
 
 # Limits are integers
 
