@@ -93,16 +93,16 @@ This describes the entire in-memory cache of qualified capabilities, organised f
 The `opreq` data structure captures all the data about a request for an operation ("opreq" stands for "operation request"). This data object is passed to the authorisation module of IDshield to request permission to perform an operation.
 
 ``` golang
-type opReq_t struct {
-    user      string
-    capNeeded []string
-    scope     scope_t
-    limit     limit_t
+type OpReq_t struct {
+    User      string
+    CapNeeded []string
+    Scope     scope_t
+    Limit     limit_t
 }
 ```
-The data structure contains the user name in `user`, a list of raw capability names in `capNeeded`, and the set of scope and limit parameters which are properties of the operation being attempted. For instance, if an attempt is being made to view the sales data of the company, then the `capNeeded` array may contain raw capabilities like `salesrptfull` and `salesrptsummary`. The `scope` field may contain constraints like `zone=north` to indicate that data of a specific zone is being requested.
+The data structure contains the user name in `User`, a list of raw capability names in `CapNeeded`, and the set of scope and limit parameters which are properties of the operation being attempted. For instance, if an attempt is being made to view the sales data of the company, then the `CapNeeded` array may contain raw capabilities like `salesrptfull` and `salesrptsummary`. The `Scope` field may contain constraints like `zone=north` to indicate that data of a specific zone is being requested.
 
-The `opreq` data object must specify a username in `user`, and must have at least one capability name in the `capNeeded` array. The `scope` and `limit` constraint sets may be empty.
+The `opreq` data object must specify a username in `user`, and must have at least one capability name in the `CapNeeded` array. The `Scope` and `Limit` constraint sets may be empty.
 
 This data is passed to `authz_check()` which matches the details against the capabilities the user holds and returns the following details:
 * whether the operation is permitted
@@ -127,3 +127,16 @@ Thus, `MatchingCaplist_t` holds an array of qualified capabilities, each of whic
 * one set of quantitative limit constraints
 
 This list will have zero length in case `authz_check()` returns a permission-denied response. If the array returned has one or more elements, then it is up to the application code to interpret the results and decide how the operation will be executed and with what scope and visibility constraints.
+
+### The trace data from `authz_check()`
+
+When authorisation errors are being debugged, the authorisation-checking process needs to be traced to see how the checking function arrived at its decision. This tracing is a feature of `authz_check()` and the trace data is returned in a Go array, where each element is a human-readable message and an attached data structure, also in string form.
+
+``` golang
+type AuthzChk_traceEntry_t struct {
+    msg    string
+    obj    string
+}
+type AuthzChk_tracedata_t []AuthzCHk_traceEntry_t
+```
+The `authz_check()` function calls `traceAppend()` every time it needs to add a block to the trace data, and finally, the entire array is returned when the function returns.
