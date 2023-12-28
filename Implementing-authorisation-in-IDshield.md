@@ -51,7 +51,11 @@ These limit values will always only be integers in IDshield, to allow exact less
 
 # The data structures
 
+This section documents the Go data structures used by the authorization module of IDshield, internally as well as for function call interfaces.
+
 ### The `caplist` cache
+
+This is the data structure which implements an in-memory cache of capabilities for users. This data structure is not visible to the application code, but is used internally by `authz_check()`.
 
 ``` golang
 type scope_t map[string]string
@@ -72,8 +76,21 @@ type caplistcache_t    map[string]cacheEntry_t
 
 var caplistCache caplistcache_t
 ```
+Reading from bottom to top, each Go process (typically a Gin or Remiges Alya program) with business logic code will have one instance of the `caplistCache` data structure. This is the cache of capability lists shared by all concurrent threads of the process.
+
+The cache is organised as a hashmap of `cacheEntry_t` objects. The key for each entry is the username, and value is a `cacheEntry_t` object. Thus, the lookup can move rapidly to one user's cached data.
+
+Each `cacheEntry_t` object contains an expiry time (in the `expiresat` member) and an array of capabilities with constraints. Each element in this array is of type `capconstraints_t`. The expiry time is a timestamp which tells the cache management code when to throw out an old cache entry, forcing a reload at the next access. The array of `capconstraints_t` objects is the actual list of qualified capabilities.
+
+Each `capconstraints_t` object is a hashmap indexed on raw capability, like `voucheredit` or `vouchernewfull` from our earlier examples on other wiki pages. The key is the raw capability name, which is a string, and the value is an array of capability constraint sets. Each set of constraints is represented in a `constraint_t` data structure. At this point, it is useful to remember that a user may have many qualified capabilities with the same raw capability. For instance, a user may have a qualified capability with the `voucheredit` raw capability and a scope constraint of North Zone, and a second `voucheredit` qualified capability with a scope constraint of West Zone. These two qualified capabilities together mean that he can edit vouchers for both North and West Zones. This is represented in the `capconstraints_t` data structure by a hash map where the key is the raw capability name, and the value is the array of constraint sets. Each constraint set is stored in a `constraint_t` data structure. If one `constraint_t` data object is taken and attached to its raw capability, it forms a qualified constraint.
+
+Each `constraint_t` data object has a bunch of scope constraints and a bunch of limit constraints. Each scope constraint has a name and a string value, and each limit constraint has a name and an integer value. These are stored in `scope_t` and `limit_t` hashmaps respectively.
+
+This describes the entire in-memory cache of qualified capabilities, organised for very fast access.
 
 ### The `opreq` data structure
+
+The `opreq` data structure captures all the data about a request for an operation ("opreq" stands for "operation request"). This data object is passed to the authorisation module of IDshield to request permission to perform an operation.
 
 ``` golang
 type opReq_t struct {
@@ -83,3 +100,10 @@ type opReq_t struct {
     limit     limit_t
 }
 ```
+The data structure contains the user name in `user`, a list of raw capability names in `capNeeded`, and the set of scope and limit parameters which are properties of the operation being attempted. For instance, if an attempt is being made to view the sales data of the company, then the `capNeeded` array may contain raw capabilities like `salesrptfull` and `salesrptsummary`. The `scope` field may contain constraints like `zone=north` to indicate that data of a specific zone is being requested.
+
+This data is passed to `authz_check()` which matches the details against the capabilities the user holds and returns the following details:
+* whether the operation is permitted
+* the constraints and qualifications under which the operation is permitted
+* trace data, if any, to describe in detail the capabilities which were traversed to arrive at the final response
+
