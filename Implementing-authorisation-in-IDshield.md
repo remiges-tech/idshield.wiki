@@ -13,7 +13,7 @@ The client library also includes other functions:
 * `group_cap_grant()` and `group_cap_revoke()` to do the same with a group's `groupcaps`
 * `group_useradd()` and `group_userremove()` to add a user or remove a user from a group
 
-All these operations will purge the local cache of `caplist` objects.
+All these operations will purge or not purge the local cache of `caplist` objects, depending on the overall cache consistency strategy being adopted. The various strategies are listed in a later section on this page.
 
 # Data store
 
