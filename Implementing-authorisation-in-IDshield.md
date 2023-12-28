@@ -54,6 +54,21 @@ These limit values will always only be integers in IDshield, to allow exact less
 ### The `caplist` cache
 
 ``` golang
-type scope map[string]string
+type scope_t map[string]string
+type limit_t map[string]int64
 
+type constraint_t struct {
+    scope scope_t
+    limit limit_t
+}
+
+type capconstraints_t map[string][]constraint_t
+
+type cacheEntry_t struct {
+    capconstraints     []capconstraints_t
+    expiresat          time.Time
+}
+type caplistcache_t    map[string]cacheEntry_t
+
+var caplistCache caplistcache_t
 ```
