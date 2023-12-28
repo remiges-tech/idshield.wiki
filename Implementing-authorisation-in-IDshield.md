@@ -72,3 +72,14 @@ type caplistcache_t    map[string]cacheEntry_t
 
 var caplistCache caplistcache_t
 ```
+
+### The `opreq` data structure
+
+``` golang
+type opReq_t struct {
+    user      string
+    capNeeded []string
+    scope     scope_t
+    limit     limit_t
+}
+```
