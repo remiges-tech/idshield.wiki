@@ -48,3 +48,12 @@ It may be a good engg decision to implement a web service call to purge the cach
 The `limit` array has attribute-value pairs, where the values are upper limits of fields which the user can see or set. The commonest example is that certain users are allowed to enter sales orders of value less than INR (or USD or EUR) 100,000. So, the `limit` array will have `{"soamt": 100000}`.
 
 These limit values will always only be integers in IDshield, to allow exact less-than-or-equal-to matching. Allowing these values to be floating points would have allowed client organisations to set limits like INR 25,000.50, but this flexibility is not available. The `opreq` data structure too will carry limit values in integer form. When the application code is dealing with an attribute whose values are inherently floating point, like ratings on a scale of 1 to 5 or other attributes with range of 0 to 1, then the application code must devise a tactic to convert these to integers before setting constraints in IDshield. One approach may be to multiply the real-world values by 10 or 100 and then round off the result to make integers.
+
+# The data structures
+
+### The `caplist` cache
+
+``` golang
+type scope map[string]string
+
+```
