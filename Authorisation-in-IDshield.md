@@ -53,26 +53,26 @@ Switching to JSON, we get
     "user": "joe.pesci",
     "caplist": [{
         "cap": "voucherview",
-        "scope": [
-            {"vouchertype": "ALL"}
-        ],
-        "limit": []
+        "scope": {
+            "vouchertype": "ALL"
+        },
+        "limit": {}
     },{
         "cap": "vouchereditnodate",
-        "scope": [
-            {"vouchertype": "retailsales"}
-        ],
-        "limit": [
-            {"amt": 20000}
-        ]
+        "scope": {
+            "vouchertype": "retailsales"
+        },
+        "limit": {
+            "amt": 20000
+        }
     },{
         "cap": "vouchernewfull",
-        "scope": [
-            {"vouchertype": "retailsales"}
-        ],
-        "limit": [
-            {"amt": 20000}
-        ]
+        "scope": {
+            "vouchertype": "retailsales"
+        },
+        "limit": {
+            "amt": 20000
+        }
     }]
 }
 ```
@@ -80,26 +80,26 @@ There will be one such block for each user in the system, and the `caplist` can 
 ``` json
     {
         "cap": "vouchernewfull",
-        "scope": [
-            {"vouchertype": "retailsales"}
-        ],
-        "limit": [
-            {"amt": 20000}
-        ]
+        "scope": {
+            "vouchertype": "retailsales"
+        },
+        "limit": {
+            "amt": 20000
+        }
     }
 ```
 The value of the `cap` attribute must be present in the [`rawcaps` table](Database-schema#rawcaps-list-of-raw-capabilities). The fields in the objects in the `scope` and `limit` arrays must be listed in the `scopes` and `limits` fields in the `rawcaps` table against this raw capability. For instance, `vouchertype` under `scope` and `amt` under `limit` must be present in the `rawcaps` table in the record for the `vouchernewfull` capability. Both `scope` and `limit` are arrays, so it's possible to have multiple entries in them. For example:
 ``` json
     {
         "cap": "vouchernewfull",
-        "scope": [
-            {"vouchertype": "retailsales"},
-            {"region": "N"}
-        ],
-        "limit": [
-            {"amt": 20000},
-            {"voucherage": 30}
-        ]
+        "scope": {
+            "vouchertype": "retailsales",
+            "region": "N"
+        },
+        "limit": {
+            "amt": 20000,
+            "voucherage": 30
+        }
     }
 ```
 This may mean that the user has the `vouchernewfull` raw capability, which allows the user to create new vouchers, but
@@ -129,12 +129,12 @@ So, first, the application code creates the `opreq` structure:
 "opreq": {
     "user": "joe.pesci",
     "capneeded": ["vouchereditfull", "vouchereditnodate"]
-    "scope": [
-        {"vouchertype": "bulksales"},
-    ],
-    "limit": [
-        {"voucheramt": "15520.50"}
-    ]
+    "scope": {
+        "vouchertype": "bulksales",
+    },
+    "limit": {
+        "voucheramt": "15520"
+    }
 }
 ```
 This structure must be passed to `authz_check()`, which can then load the user's `caplist` from backing store and perform a matching operation.
@@ -160,6 +160,7 @@ The function will also take a boolean called `trace` which, if `true`, will retu
 func authz_check(opreq, trace)
         returns boolean permitted
                 caplist matchingcaps
+                traceinfo  tracedata
 
     traceinit()
 
