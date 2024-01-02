@@ -152,6 +152,8 @@ The application code which called `authz_check()` will now scan the entries retu
 
 # How `authz_check()` works
 
+**XXXXX ADD THE FEATURE OF `scopemustmatch` AND `limitmustmatch` IN OPREQ**
+
 The function will take one parameter, `opreq`, and will return *(i)* a boolean to indicate whether the request is allowed, and *(ii)* an array of one or more qualified capabilities which match `opreq`. This array will be of length zero if the first response is `false`.
 
 The function will also take a boolean called `trace` which, if `true`, will return a trace of the capability-matching sequence. The pseudo-code uses two functions `traceinit()` and `traceappend()` which will only do something if `trace` is `true`.
@@ -255,6 +257,8 @@ func authz_check(opreq, trace)
     endif
 end   // func authz_check()
 ```
+**XXXXX ADD THE FEATURE OF `scopemustmatch` AND `limitmustmatch` IN OPREQ**
+
 
 # Variety of constraint variables
 
