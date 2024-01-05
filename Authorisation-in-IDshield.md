@@ -299,19 +299,19 @@ In use, the tree attributes will only occur in the `scope` arrays of `opreq` or 
 ```
 If an entry refers to a node in a tree, then the entry in the array will look like this:
 ``` json
-        {"region": "/zones/northam/il/chicago"}
+        {"region": "//zones/northam/il/chicago"}
 ```
-The value of the field will always start with a `/`, and will have one or more `/` characters in the string. The first word after the first `/` will be the tree name (in this case, `zone`), as given in the `treename` column of [the tree master table in IDshield](Database-schema#datatrees-information-trees). The rest of the string (in this case, `'/northam/il/chicago`) will strictly be the *path to* one of the nodes in that specific tree. In this example, this means that there *must be* a tree in IDshield named `zones`, and in that tree, there must be a node with `shortname == northam` whose `parent` value is `0`. There *must be* a node with `shortname == il` whose parent ID must refer to the entry called `northam`. And there *must be* a node with `shortname == chicago` with parent ID pointing to `il`.
+The value of the field will always start with a `//`, and will have one or more `/` characters in the string. The first word after the first `//` will be the tree name (in this case, `zone`), as given in the `treename` column of [the tree master table in IDshield](Database-schema#datatrees-information-trees). The rest of the string (in this case, `'/northam/il/chicago`) will strictly be the *path to* one of the nodes in that specific tree. In this example, this means that there *must be* a tree in IDshield named `zones`, and in that tree, there must be a node with `shortname == northam` whose `parent` value is `0`. There *must be* a node with `shortname == il` whose parent ID must refer to the entry called `northam`. And there *must be* a node with `shortname == chicago` with parent ID pointing to `il`.
 
 Such members may occur in the `scope` arrays of both `opreq` and `caplist`.
 
 An example may be given to illustrate the matching process in `authz_check()`. Suppose a user wishes to edit a voucher, and the voucher belongs to the Arlington Heights branch, which happens to be in the Illinois state of the US. And this user has been granted various capabilities, one of which is for voucher edit, for all vouchers for all areas of the state of Illinois. In that case, the `opreq` may contain an entry in its `scope` with this value:
 ``` json
-        {"region": "/regions/northam/us/il/arlingtonht"}
+        {"region": "//regions/northam/us/il/arlingtonht"}
 ```
 and the `usercaps` in IDshield for this user will contain a capability whose `scope` array will have
 ``` json
-        {"region": "/regions/northam/us/il"}
+        {"region": "//regions/northam/us/il"}
 ```
 In that case, `authz_check()` will match the two intelligently, and deduce that the user's capability allows him to operate on all vouchers at a higher node (Illinois) than the current voucher (Arlington Heights), in which case the current voucher is included in the tree of access granted to this user. In that case, other conditions permitting, permission may be granted.
 
