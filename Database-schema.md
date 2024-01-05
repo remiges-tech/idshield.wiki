@@ -51,4 +51,4 @@ IDshield will allow the administrator to define master tables with tree structur
 
 This representation of trees of nodes eliminates any restriction on tree depth, or on the number or specific purpose of trees. Each organisation may define trees of nodes as it sees fit, and attach capabilities and data objects against each node.
 
-All rows which have the same value for the `(realm,app,treename)` tuple together define one tree. A tree can have many top-level nodes (`parent == 0`).
+All rows which have the same value for the `(realm,app,treename)` tuple together define one tree. A tree can have many top-level nodes (`parent == 0`). If we want to draw an analogy with the Unix file system, we are saying that there could be many directories in the root directory of the file system.
