@@ -31,7 +31,7 @@ joe.pesci:   (voucherview,        vouchertype=ALL,         val={})
 joe.pesci:   (vouchereditnodate,  vouchertype=retailsales, val=(amt,le,20000))
 joe.pesci:   (vouchernewfull,     vouchertype=retailsales, val=(amt,le,20000))
 ```
-Thus, the fourth member of the tuple can be eliminated everywhere by applying this trick of defining a more fine-grained set of capabilities.
+Thus, the fourth member of the tuple can be eliminated everywhere by applying this trick of defining a more fine-grained set of raw capabilities.
 
 We make one more pragmatic simplification: we assume that quantitative limits (*i.e.* `val=`) will always be upper caps. It is very unlikely that there will be a lower cap to authorisation constraints. In that case, we may assume that the operator will always be `le`, therefore `val=(amt, le, 20000)` now becomes simplified to `limit=(amt, 20000)`. Therefore we now have:
 ```
