@@ -1,5 +1,79 @@
 The list of web service calls which implement user management and authorization in IDshield are listed here.
-]
+
+# `rawcaps_load()`
+
+This call loads the entire set of raw capabilities used by all applications of this realm.
+
+## Request
+
+``` json
+{
+    "realm": "accorgroup",
+    "rawcaps": [{
+        "shortname": "voucheredit",
+        "longname": "Edit a voucher of any kind",
+        "scopes": [
+            {"vouchertype": "scalar"},
+            {"dept": "tree/departments"},
+            {"zone": "tree/regions"},
+            {"prodtype": "scalar"}
+        ],
+        "limits": [ "voucheramt", "voucheragedays" ]
+    },{
+        "shortname": "..."
+        "...": "..."
+    }]
+}
+```
+where 
+* `realm`: mandatory, the realm where this raw capability applies
+* `rawcaps`: an array of raw capabilities where each element is a JSON block with the following details:
+  * `shortname`: mandatory, one-word, lower-case, the name by which the application code refers to the capability
+  * `longname`: mandatory, human readable string describing the capability
+  * `scopes`: an array of JSON objects listing all the constraints which may apply in the scope section of any qualified capability which refers to this raw capability. For further details, see the database schema of `rawcaps` in the database tables. This array may be empty.
+  * `limits`: an array of one-word constraint names which may appear as limit constraints in qualified capabilities built around this raw capabilty. This array may be empty.
+
+## Processing
+
+If the validations succeed, the call will replace all the raw capability entries for the given realm in `rawcaps` with the new set. There is no facility to replace or update a single raw capability.
+
+## Response
+
+The data block of this call will be empty if this call succeeds.
+
+# `rawcaps_list()`
+
+## Request
+
+``` json
+{
+    "realm": "somerealm"
+}
+```
+where `realm` is a mandatory parameter.
+
+## Response
+
+The response will contain an array of raw capability names for the realm, in other words, all the values of the `shortname` column of the `rawcaps` table for this realm.
+
+# `rawcaps_get()`
+
+## Request
+
+``` json
+{
+    "realm": "somerealm",
+    "cap": "voucherlist"
+}
+```
+where
+* `realm`: is the mandatory usual parameter
+* `cap`: the `shortname` of a single raw capability
+
+## Response
+
+The response will contain one JSON block with all the data about this raw capability as found in the `rawcaps` table. It will be in the same format as the input to `rawcaps_set()`, but for one raw capability.
+
 # `usernew()`
 
 Creates a new user.
