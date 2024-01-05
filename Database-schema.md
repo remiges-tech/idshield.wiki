@@ -8,7 +8,6 @@ All capabilities assigned to users are typically an n-tuple with one raw capabil
 
 * `id`: mandatory, internally generated unique integer
 * `realm`: mandatory, as per Keycloak realm identifiers
-* `app`: an ID of an application for which these capabilities apply
 * `shortname`: mandatory, unique (within the realm) string, one-word all-lower-case name for the capability
 * `longname`: mandatory, string, human-readable descriptive text
 * `scopes`: optional, an array of objects. If this field is NULL, it means that qualified capabilities with this raw capability will never have any `scope` entries. The JSON block structure is documented below.
