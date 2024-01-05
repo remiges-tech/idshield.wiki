@@ -29,9 +29,9 @@ In this example, the array has objects with two types of values:
 * `scalar`, neaning that the value of this term in any `scope` array will be any one lower-case word
 * `tree/XXX`, meaning that the value of this term will always be the path to a node in the tree `XXX`
 
-This means that any term called `dept` in the `scope` array of any capability will always be an object with two fields, of the form:
+This means that any term called `dept` in the `scope` array of any capability will always be of the form:
 ``` json
-    {"tree": "departments", "dept": "/sales/govtsales"}
+    {"dept": "//departments/sales/govtsales"}
 ```
 In other words, whenever the term called `dept` appears in any capability or any `opreq`, it must contain a path to a node from the `departnemts` tree.
 
