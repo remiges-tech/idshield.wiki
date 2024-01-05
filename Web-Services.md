@@ -611,3 +611,98 @@ If the request had specified a group shortname, then the output will contain a l
     ]
 }
 ```
+# Data trees
+
+The `datatrees` table of IDshield will store nodes organised in tree structures. The following calls allow for the uploading and fetching of a data tree.
+
+## `tree_set()`
+
+### Request
+
+``` json
+{
+    "realm": "nasdaq",
+    "tree": "securitytypes",
+    "treenodes": [{
+        "path": "/northam",
+        "name": "North America"
+    },{
+        "path": "/northam/us",
+        "name": "United States"
+    },{
+        "path": "/northam/canada",
+        "name": "Canada"
+    },{
+        "path": "/northam/mexico",
+        "name": "Mexico"
+    },{
+        "path": "/europe",
+        "name": "Europe"
+    },{
+        "path": "/europe/uk",
+        "name": "The United Kingdom"
+    },{
+        "path": "/europe/northireland",
+        "name": "Northern Ireland"
+    },{
+        "path": "/europe/france"
+        "name": "France"
+    },{
+        "path": "...",
+        "name": "..."
+    },{
+        "path": "/oceania/tuvalu",
+        "name": "Tuvalu"
+    },{
+        "path": "/oceania/kiribati"
+        "name": "The Republic Of Kiribati"
+    }]
+}
+```
+where
+* `realm`: mandatory, identifies the realm under which this datatree is being defined
+* `tree`: mandatory, one-word lower-case, the unique name of a datatree in this realm
+* `treenodes`: mandatory, an array of objects, where each object defines one node in the tree
+
+### Processing
+
+Each call to `tree_set()` replaces all the nodes of this datatree in `datatrees` with the new set of nodes, if the call passes all validations and succeeds. In `datatrees` each node has a unique ID, and this ID is assigned by the system for each row.
+
+### Response
+
+The data block of the response will be empty if the call succeeds
+
+## `tree_get()`
+
+### Request
+
+``` json
+{
+    "realm": "nasdaq",
+    "tree": "securitytypes",
+}
+```
+where both the parameters are mandatory.
+
+### Processing
+
+The call will return an error if the calling user does not belong to the `realm` or if a tree with the name `tree` does not exist. Else it will return all the nodes of that tree.
+
+### Response
+
+The response will contain one array
+``` json
+{
+    "treenodes": [{
+        "path": "/europe/northireland",
+        "name": "Northern Ireland"
+    },{
+        "path": "/europe/france"
+        "name": "France"
+    },{
+        "path": "...",
+        "name": "..."
+    }]
+}
+```
+whose format and contents will be the same as the request in `tree_set()`.
