@@ -170,12 +170,13 @@ func authz_check(opreq, trace)
     traceappend("caplist:", thiscaplist)
 
     if caplist is not there in the cache or if it has expired then
+        traceappend("caplist cache miss, loading from backing store")
         load from backing store
         if this user is a member of groups, then
             for each such group do
                 load groupcaps of the group
                 merge the groupcap entries into the usercap of this user
-                traceappend("merged groupcap from", groupname)
+                traceappend("merged groupcaps from", groupname)
             endfor
         else
             traceappend("no groups found for user", username)
