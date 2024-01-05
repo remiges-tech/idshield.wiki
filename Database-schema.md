@@ -41,7 +41,6 @@ The `newname` column is only used in cases when two capabilities mean the same t
 
 IDshield will allow the administrator to define master tables with tree structures as described in [the page on authorisation](Authorisation-in-IDshield). Each tree will have a unique name. Each row in the master table will define a node in a tree. All nodes of all trees will be kept in a single master table. The table structure will be
 * `realm`: mandatory, the realm ID as provided by Keycloak
-* `app`: mandatory, the application for which this tree applies
 * `treename`: mandatory, string, all nodes of a single tree will have the same value for this column. Examples will be `region`, `dept`, `rank`, `prodcategory`, *etc*
 * `id`: mandatory, unique integer, assigned by the system, starting with `1`
 * `parent`: mandatory, integer, pointing to another row in the tree which is its parent. For top-level nodes, the value here will be `0`
@@ -51,4 +50,4 @@ IDshield will allow the administrator to define master tables with tree structur
 
 This representation of trees of nodes eliminates any restriction on tree depth, or on the number or specific purpose of trees. Each organisation may define trees of nodes as it sees fit, and attach capabilities and data objects against each node.
 
-All rows which have the same value for the `(realm,app,treename)` tuple together define one tree. A tree can have many top-level nodes (`parent == 0`). If we want to draw an analogy with the Unix file system, we are saying that there could be many directories in the root directory of the file system.
+All rows which have the same value for the `(realm,treename)` tuple together define one tree. A tree can have many top-level nodes (`parent == 0`). If we want to draw an analogy with the Unix file system, we are saying that there could be many directories in the root directory of the file system.
