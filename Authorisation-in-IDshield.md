@@ -88,7 +88,7 @@ There will be one such block for each user in the system, and the `caplist` can 
         }
     }
 ```
-The value of the `cap` attribute must be present in the [`rawcaps` table](Database-schema#rawcaps-list-of-raw-capabilities). The fields in the objects in the `scope` and `limit` arrays must be listed in the `scopes` and `limits` fields in the `rawcaps` table against this raw capability. For instance, `vouchertype` under `scope` and `amt` under `limit` must be present in the `rawcaps` table in the record for the `vouchernewfull` capability. Both `scope` and `limit` are arrays, so it's possible to have multiple entries in them. For example:
+The value of the `cap` attribute must be present in the [`rawcaps` table](Database-schema#rawcaps-list-of-raw-capabilities). The fields in the objects in the `scope` and `limit` arrays must be listed in the `scopes` and `limits` fields in the `rawcaps` table against this raw capability. For instance, `vouchertype` under `scope` and `amt` under `limit` must be present in the `rawcaps` table in the record for the `vouchernewfull` capability. Both `scope` and `limit` are objects, so it's possible to have multiple fields. For example:
 ``` json
     {
         "cap": "vouchernewfull",
