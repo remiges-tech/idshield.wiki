@@ -11,7 +11,7 @@ All capabilities assigned to users are typically an n-tuple with one raw capabil
 * `app`: an ID of an application for which these capabilities apply
 * `shortname`: mandatory, unique (within the realm) string, one-word all-lower-case name for the capability
 * `longname`: mandatory, string, human-readable descriptive text
-* `scopes`: optional, a JSON block containing an array of objects. If this field is NULL, it means that qualified capabilities with this raw capability will never have any `scope` entries. The JSON block structure is documented below.
+* `scopes`: optional, an array of objects. If this field is NULL, it means that qualified capabilities with this raw capability will never have any `scope` entries. The JSON block structure is documented below.
 * `limits`: optional, an array of one-word strings, names of the limit attributes which are permitted against this capability. If this is NULL, it means that any qualified capability with this raw capability will never have `limit` entries.
 * `newname`: optional, string, one-word all-lower-case, name of another capability, if a remapping is implemented
 * various administrative and audit-trail related fields
