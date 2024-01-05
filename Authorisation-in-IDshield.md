@@ -15,7 +15,7 @@ Expressing this in a tight notation, we can specify this tuple:
 joe.pesci:   (voucheredit, vouchertype=retailsales, val=(amt,le,20000), attr=!date)
 ```
 
-We call these tuples **qualified capabilities**, which are the result of applying constraints to raw capabilities. Here, the `(amt, le, 20000)` indicates that the amount of the voucher needs to be less than or equal to (hence `le`) the limit given.
+We call these tuples **qualified capabilities**, which are the result of applying constraints to **raw capabilities**. Here, the `(amt, le, 20000)` indicates that the amount of the voucher needs to be less than or equal to (hence `le`) the limit given.
 
 Mr Pesci may have multiple such qualified capabilities, for various combinations of these four elements.
 ```
