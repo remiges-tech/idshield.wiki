@@ -1,23 +1,5 @@
-# Database schema
-
-The capability granting calls will need to ensure that the capability fields match some sort of schema. Therefore, the schema will need to be stored in a table inside IDshield. This table, called `authz_schema`, will have the following five fields:
-* realm ID
-* app ID
-* rawcaplist: an array of words listing all the raw capabilities supported by the application
-* scopelist: an array of words listing the names of all the scope constraints which any capability may carry
-* limitlist: an array of words listing the names of all the limit capabilities, ditto
-
-Two web service calls will be needed, for getting and setting the schema of one `(realm, app)` tuple.
-
-## `schema_get()`
-
-Gets one record from the `authz_schema` table, based on realm and app
-
-## `schema_set()`
-
-Sets the record for a `(realm, app)` tuple in `authz_schema`, replacing any old record which may have existed.
-
-
+The list of web service calls which implement user management and authorization in IDshield are listed here.
+]
 # `usernew()`
 
 Creates a new user.
