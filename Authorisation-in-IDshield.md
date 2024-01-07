@@ -346,25 +346,85 @@ The function may look something like this:
 ```
 func cacheGet(userID string, trace bool)
         returns effectiveCaplist caplist
+                traceinfo trace_t
 
     if caplist is not there in the cache or if it has expired then
         traceappend("caplist cache miss, loading from backing store")
-        load from backing store
+        call capuser_getall(userID) to load the users usercaps from backing store
+        store this caplist in effectiveCaplist
+
+        call group_getmap(userID) to get a list of groups to which the user belongs
         if this user is a member of groups, then
-            for each such group do
-                load groupcaps of the group
-                merge the groupcap entries into the usercap of this user
+            for each thisgroup of which userID is a member do
+                call capgroup_getall(thisgroup) to load groupcaps of the group
+                mergeCaplists(effectiveCaplist, thisgroup.groupcaps.caplist, trace, &traceinfo)
                 traceappend("merged groupcaps from", groupname)
             endfor
         else
             traceappend("no groups found for user", username)
         endif
-        insert the merged effective caplist into cache with an expiry time
-        traceappend("loaded caplist")
+        insert effectiveCaplist into cache with an expiry time
+        traceappend("loaded caplist", effectiveCaplist)
     else
         traceappend("caplist cache hit, expiry timestamp XXX")
     endif
+
+    if trace == false then
+        return effectiveCaplist, nil
+    else
+        return effectiveCaplist, trace
+    endif
 end func cacheGet()
+
+
+func mergeCaplists(effectiveCaplist *caplist_t, groupCaplist *caplist_t, trace bool, traceinfo *trace_t)
+
+    traceappend("ENTRY: effectiveCaplist: ", effectiveCaplist)
+
+    for each gQCap in groupCaplist do
+        traceappend("Now processing qQCap", gQCap)
+        if qQCap.cap is not nil then
+            if gQCap.cap does not exist in effectiveCaplist then
+                add gQCap to effectiveCaplist
+                traceappend("-- added gQCap in toto, cap not present in eQCaplist", qQCap)
+            else
+                eQCap = &(the qcap from effectiveCaplist whose cap value matches gQCap.cap)    // reference, not copy
+                traceappend("-- scanning and processing cap-locked gQCap now", qQCap)
+                for each entry in gQCap.scope
+                    if eQCap.scope does not have an entry with that attribute name then
+                        add the entry (i.e. attribute-value pair) to eQCap.scope
+                        traceappend("---- added entry from qQCap.scope", entry)
+                    endif
+                endfor
+                for each entry in gQCap.limit
+                    if eQCap.limit does not have an entry with that attribute name then
+                        add the entry (i.e. attribute-value pair) to eQCap.limit
+                        traceappend("---- added entry from qQCap.limit", entry)
+                    endif
+                endfor
+            endif  // gQCap.cap does not exist in effectiveCaplist
+        else    // i.e. gQCap.cap is nil, which means it merges with all eQCap entries
+            for each eQCap from effectiveCaplist do
+                traceappend("-- scanning and processing open gQCap now", qQCap)
+                for each entry in gQCap.scope
+                    if eQCap.scope does not have an entry with that attribute name then
+                        add the entry (i.e. attribute-value pair) to eQCap.scope
+                        traceappend("---- added entry from qQCap.scope", entry)
+                    endif
+                endfor
+                for each entry in gQCap.limit
+                    if eQCap.limit does not have an entry with that attribute name then
+                        add the entry (i.e. attribute-value pair) to eQCap.limit
+                        traceappend("---- added entry from qQCap.limit", entry)
+                    endif
+                endfor
+            endfor
+        endif   // qcap.cap is not nil
+    end for
+    traceappend("RETURN: effectiveCaplist: ", effectiveCaplist)
+    // no return value required, because effectiveCaplist is pass-by-ref
+    // and is updated by mergeCaplists()
+end func mergeCaplists()
 ```
 
 # `authz_get()` for the front-end
