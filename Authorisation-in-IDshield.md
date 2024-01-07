@@ -110,9 +110,9 @@ This may mean that the user has the `vouchernewfull` raw capability, which allow
 
 # Performing an authorisation check
 
-A function called `authz_check()` will go through a user's `usercaps` data structure and decide whether there is any qualified capability in her `caplist` which matches the access being attempted.
+A function called `AuthzCheck()` will go through a user's `usercaps` data structure and decide whether there is any qualified capability in her `caplist` which matches the access being attempted.
 
-Before the application code calls `authz_check()`, it needs to put together the list of attributes based on which permission will be granted. Let's call this information packet an `opreq` for operation request. The application code needs to submit the operation request to `authz_check()` and ask whether the request can be allowed. Basing our example on the tuples shown earlier, the code may go through the following questions and put together the `opreq` data structure:
+Before the application code calls `AuthzCheck()`, it needs to put together the list of attributes based on which permission will be granted. Let's call this information packet an `opreq` for operation request. The application code needs to submit the operation request to `AuthzCheck()` and ask whether the request can be allowed. Basing our example on the tuples shown earlier, the code may go through the following questions and put together the `opreq` data structure:
 * who is the user? `joe.pesci`
 * what operation is being attempted? Voucher edit. Therefore the application code knows the `cap` the operation needs:
   * Is the date too being updated? If yes, then `vouchereditfull`
@@ -137,20 +137,20 @@ So, first, the application code creates the `opreq` structure:
     }
 }
 ```
-This structure must be passed to `authz_check()`, which can then load the user's `caplist` from backing store and perform a matching operation.
+This structure must be passed to `AuthzCheck()`, which can then load the user's `caplist` from backing store and perform a matching operation.
 
 The matching operation steps through the user's `caplist`, matching each qualified capability against `opreq`. For a qualified capability to match:
 * one of the raw capabilities in `opreq` must match the `cap` of the qualified capability
 * all the `scope` terms in the capability must match the corresponding terms in `opreq`
 * all the `limit` terms in the capability must equal or exceed the figures given in the corresponding terms in `opreq`
-* if there is a term missing in the `scope` or `limit` of `opreq` which is present in the qualified capability, then it is deemed a match. So, for instance, if there is no `region` specified in `opreq` when Mister Pesci attempts to view vouchers, and the capability says `"region": "N"`, it is deemed that Mister Pesci can be permitted to perform the operation. (The `"region": "N"` becomes a constraint which will be returned by `authz_check()` and will be enforced by the application code, outside the authorisation checking function.)
+* if there is a term missing in the `scope` or `limit` of `opreq` which is present in the qualified capability, then it is deemed a match. So, for instance, if there is no `region` specified in `opreq` when Mister Pesci attempts to view vouchers, and the capability says `"region": "N"`, it is deemed that Mister Pesci can be permitted to perform the operation. (The `"region": "N"` becomes a constraint which will be returned by `AuthzCheck()` and will be enforced by the application code, outside the authorisation checking function.)
 * if there is a term missing in the `scope` or `limit` of the qualified capability which is present in the `opreq`, it is deemed a match.
 
 The matching operation will return the list of matching elements from the `caplist`. More than one entry may match; all matching entries will be returned in an array.
 
-The application code which called `authz_check()` will now scan the entries returned, and will apply any constraints indicated by them. For instance, two users may attempt a `voucherview` operation, but one user may have a qualified capability with `"scope": [{"region": "N"}]` and the other user may not have any `"region"` constraint. In that case, the business logic will receive the matching capabilities list from `authz_check()`, and in the first user's case, will see the `"region"` constraint, and will pull out only the matching subset of vouchers to show the user. In the second user's case, the business logic must query the database and pull out all vouchers which exist, since there is no visibility constraint. This is to be done *by the business logic*, not by the authorisation module.
+The application code which called `AuthzCheck()` will now scan the entries returned, and will apply any constraints indicated by them. For instance, two users may attempt a `voucherview` operation, but one user may have a qualified capability with `"scope": [{"region": "N"}]` and the other user may not have any `"region"` constraint. In that case, the business logic will receive the matching capabilities list from `AuthzCheck()`, and in the first user's case, will see the `"region"` constraint, and will pull out only the matching subset of vouchers to show the user. In the second user's case, the business logic must query the database and pull out all vouchers which exist, since there is no visibility constraint. This is to be done *by the business logic*, not by the authorisation module.
 
-# How `authz_check()` works
+# How `AuthzCheck()` works
 
 **XXXXX ADD THE FEATURE OF `scopemustmatch` AND `limitmustmatch` IN OPREQ**
 
@@ -159,7 +159,7 @@ The function will take one parameter, `opreq`, and will return *(i)* a boolean t
 The function will also take a boolean called `trace` which, if `true`, will return a trace of the capability-matching sequence. The pseudo-code uses two functions `traceinit()` and `traceappend()` which will only do something if `trace` is `true`.
 
 ```
-func authz_check(opreq, trace)
+func authzCheck(opreq, trace)
         returns permitted bool
                 caplist   MatchingCaplist_t
                 tracedata AuthzChk_tracedata_t
@@ -256,7 +256,7 @@ func authz_check(opreq, trace)
         traceappend("operation denied")
         return "false", empty matchingcaps array and optional tracelist
     endif
-end   // func authz_check()
+end func AuthzCheck()
 ```
 **XXXXX ADD THE FEATURE OF `scopemustmatch` AND `limitmustmatch` IN OPREQ**
 
@@ -306,7 +306,7 @@ The value of the field will always start with a `//`, and will have one or more 
 
 Such members may occur in the `scope` arrays of both `opreq` and `caplist`.
 
-An example may be given to illustrate the matching process in `authz_check()`. Suppose a user wishes to edit a voucher, and the voucher belongs to the Arlington Heights branch, which happens to be in the Illinois state of the US. And this user has been granted various capabilities, one of which is for voucher edit, for all vouchers for all areas of the state of Illinois. In that case, the `opreq` may contain an entry in its `scope` with this value:
+An example may be given to illustrate the matching process in `AuthzCheck()`. Suppose a user wishes to edit a voucher, and the voucher belongs to the Arlington Heights branch, which happens to be in the Illinois state of the US. And this user has been granted various capabilities, one of which is for voucher edit, for all vouchers for all areas of the state of Illinois. In that case, the `opreq` may contain an entry in its `scope` with this value:
 ``` json
         {"region": "//regions/northam/us/il/arlingtonht"}
 ```
@@ -314,7 +314,7 @@ and the `usercaps` in IDshield for this user will contain a capability whose `sc
 ``` json
         {"region": "//regions/northam/us/il"}
 ```
-In that case, `authz_check()` will match the two intelligently, and deduce that the user's capability allows him to operate on all vouchers at a higher node (Illinois) than the current voucher (Arlington Heights), in which case the current voucher is included in the tree of access granted to this user. In that case, other conditions permitting, permission may be granted.
+In that case, `AuthzCheck()` will match the two intelligently, and deduce that the user's capability allows him to operate on all vouchers at a higher node (Illinois) than the current voucher (Arlington Heights), in which case the current voucher is included in the tree of access granted to this user. In that case, other conditions permitting, permission may be granted.
 
 The database schema for storing these trees is given [in this wiki section](Database-schema#datatrees-information-trees).
 
@@ -337,13 +337,41 @@ When a user attempts to perform an operation, the system will first construct th
 
 Entries in the `groupcaps.caplist` which have no `cap` are used to add limits or visibility constraints to all members of a group. These constraints then become a part of the qualifications of all qualified capabilities for those users. It's a handy way to say that all fifty users of the RetailSales group have the constraint `prodcategory=retailsales`, which will then apply to all their capabilities.
 
-This merging operation will be performed only once for each user when she makes her first request to IDshield, and then the effective `caplist` for the user will be cached in memory, thus ensuring high performance. The algorithm for `authz_check()` described above will not need to be modified to support groups, since it will continue to operate on the effective caplist data object for the user, and this object is identical in scope and semantics to the per-user data object.
+This merging operation will be performed only once for each user when she makes her first request to IDshield, and then the effective `caplist` for the user will be cached in memory, thus ensuring high performance. The algorithm for `AuthzCheck()` described above will not need to be modified to support groups, since it will continue to operate on the effective caplist data object for the user, and this object is identical in scope and semantics to the per-user data object.
+
+A function to encapsulate this merging of various `groupcaps` with the user's `usercaps` may be integrated into the cache-load operation, and may work this way. We can package this function as a `cacheGet()` function which will be the only entry point to access the `caplist` cache. This function will check if the user's `caplist` exists in the cache. If not, it'll load `usercaps`, then load and merge all the `groupcaps`, install the effective `caplist` in the cache, and return this `caplist` to the caller.
+
+The function may look something like this:
+
+```
+func cacheGet(userID string, trace bool)
+        returns effectiveCaplist caplist
+
+    if caplist is not there in the cache or if it has expired then
+        traceappend("caplist cache miss, loading from backing store")
+        load from backing store
+        if this user is a member of groups, then
+            for each such group do
+                load groupcaps of the group
+                merge the groupcap entries into the usercap of this user
+                traceappend("merged groupcaps from", groupname)
+            endfor
+        else
+            traceappend("no groups found for user", username)
+        endif
+        insert the merged effective caplist into cache with an expiry time
+        traceappend("loaded caplist")
+    else
+        traceappend("caplist cache hit, expiry timestamp XXX")
+    endif
+end func cacheGet()
+```
 
 # `authz_get()` for the front-end
 
-It is possible that the front-end code needs to restructure its menu options and screens based on what the current user is permitted to do. For this purpose, that code may require to inspect the effective `caplist` which is stored in the cache of the server-side code and against which `authz_check()` performs its checks.
+It is possible that the front-end code needs to restructure its menu options and screens based on what the current user is permitted to do. For this purpose, that code may require to inspect the effective `caplist` which is stored in the cache of the server-side code and against which `AuthzCheck()` performs its checks.
 
-Therefore, the front-end code may need the service to offer a web service call which will return the current user's effective `caplist`. The server-side code to do this will be identical to the first part of `authz_get()` where a cache check is done and if the user's data is missing, it is loaded from `usercaps` and all the connected `groupcaps()` to create an effective `caplist`. The `authz_check()` call proceeds with its checking after this. The `authz_get()` call will just pull out this `caplist` from the cache and return it.
+Therefore, the front-end code may need the service to offer a web service call which will return the current user's effective `caplist`. The server-side code to do this will be identical to the first part of `authz_get()` where a cache check is done and if the user's data is missing, it is loaded from `usercaps` and all the connected `groupcaps()` to create an effective `caplist`. The `AuthzCheck()` function proceeds with its checking after this. The `authz_get()` call will just pull out this `caplist` from the cache and return it.
 
 The application code may then implement a simple web service call, called (again) `authz_get()` which will accept no parameters, but will look at the current user's identity from the JWT, dig into the cache, load data into the cache if it is not present, and then return the `caplist` to the caller. This call will succeed for all valid users, even though the `caplist` may be an empty array in the extreme case.
 
