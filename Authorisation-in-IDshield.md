@@ -410,10 +410,8 @@ END FUNC mergeCaplists()
 
 # `authz_get()` for the front-end
 
-It is possible that the front-end code needs to restructure its menu options and screens based on what the current user is permitted to do. For this purpose, that code may require to inspect the effective `caplist` which is stored in the cache of the server-side code and against which `AuthzCheck()` performs its checks.
+It is possible that the front-end code needs to restructure its menu options and screens based on the current user's qualified capabilities. For this purpose, that code may require to inspect the effective `caplist` which is stored in the cache of the server-side code and restructure its menus and screens.
 
-Therefore, the front-end code may need the service to offer a web service call which will return the current user's effective `caplist`. The server-side code to do this will be identical to the first part of `authz_get()` where a cache check is done and if the user's data is missing, it is loaded from `usercaps` and all the connected `groupcaps()` to create an effective `caplist`. The `AuthzCheck()` function proceeds with its checking after this. The `authz_get()` call will just pull out this `caplist` from the cache and return it.
+Therefore, the front-end code may need a web service call which will return the current user's effective `caplist`. The server-side code to do this is what has been documented in `cacheGet()` above.
 
-The application code may then implement a simple web service call, called (again) `authz_get()` which will accept no parameters, but will look at the current user's identity from the JWT, dig into the cache, load data into the cache if it is not present, and then return the `caplist` to the caller. This call will succeed for all valid users, even though the `caplist` may be an empty array in the extreme case.
-
-Once all the code for the cache loading and `groupcaps` merging has been written, there will be minimal additional effort to write the `authz_get()` function or its wrapper web service call.
+The application code may then implement a simple web service call, called `authz_get()` which will accept no parameters, but will look at the current user's identity from the JWT, call `cacheGet()` and return the result. This call will succeed for all valid users, even though the `caplist` may be an empty array in the extreme case.
