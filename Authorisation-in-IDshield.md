@@ -159,7 +159,7 @@ The function will take one parameter, `opreq`, and will return *(i)* a boolean t
 The function will also take a boolean called `trace` which, if `true`, will return a trace of the capability-matching sequence. The pseudo-code uses two functions `traceinit()` and `traceappend()` which will only do something if `trace` is `true`.
 
 ```
-FUNC authzCheck(opreq, trace)
+FUNC AuthzCheck(opreq, trace)
         returns permitted bool
                 caplist   MatchingCaplist_t
                 tracedata AuthzChk_tracedata_t
