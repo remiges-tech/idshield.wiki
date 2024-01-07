@@ -150,6 +150,29 @@ The matching operation will return the list of matching elements from the `capli
 
 The application code which called `AuthzCheck()` will now scan the entries returned, and will apply any constraints indicated by them. For instance, two users may attempt a `voucherview` operation, but one user may have a qualified capability with `"scope": [{"region": "N"}]` and the other user may not have any `"region"` constraint. In that case, the business logic will receive the matching capabilities list from `AuthzCheck()`, and in the first user's case, will see the `"region"` constraint, and will pull out only the matching subset of vouchers to show the user. In the second user's case, the business logic must query the database and pull out all vouchers which exist, since there is no visibility constraint. This is to be done *by the business logic*, not by the authorisation module.
 
+# Ambiguities and mandatory constraints
+
+There is one ambiguity possible in the scheme described till now. It's possible that a user attempts to do a voucher edit, and `AuthzCheck()` returns a thumbs-up, but with two qualified capabilities:
+
+```
+(rawcap=vouchereditnodate, limit:(amount,250,000))
+(rawcap=vouchereditfull,   limit:(amount,100,000))
+```
+In other words, these two capabilities both allow the user to edit vouchers, but one allows him to edit vouchers of a higher value, as long as date edit is not attempted, and the second capability sets a lower value limit but allows edit of all fields, including the date. What will the business application do in the following cases:
+* the user wants to update the date too, and the voucher's value is 150,000
+* the user does not want to edit the date, and the voucher's value is 150,000
+
+In this sort of scenario, the application code will need to cycle through all the qualified capabilities returned by `AuthzCheck()` and proceed with the operation only if there is a qualified capability which fulfils all the tickboxes of the operation. In other words, there is processing to be done in the application code after `AuthzCheck()` returns its verdict. In the worst case, the ambiguity may not be easy to resolve.
+
+A second, more complex case is given below. This is a case where a user wishes to see sales data, and `AuthzCheck()` returns two qualified capabilities:
+```
+(rawcap=salesdataview,   scope:(zone, "//regions/asia/japan")
+(rawcap=salesdataview,   scope:(producttype, "//prod/chemicals/pharma")
+```
+The first capability allows the user to view all sales data of Japan, across all product categories. The second capability allows the user to view all sales data without any geography limits, but only for pharmaceutical products.
+
+When a set of capabilities are returned for an operation request, IDshield prescribes no easy way to merge them to form an equivalent capability. It is up to the application code to decide what approach to take to resolve this response and proceed. As far as IDshield is concerned, the authorisation rules inserted into its data store have thrown up an ambiguous result with conflicting constraints. IDshield strongly recommends that such authorisation capabilities must not be programmed into any system. This is why a careful design of the authorisation architecture is required for any application. IDshield is a framework; it does not guarantee unambiguous results under all circumstances. Either the authorisation rules must be designed to eliminate such ambiguous results, or the application code must be designed with its own internal rules to resolve such ambiguities. We strongly recommend the former.
+
 # How `AuthzCheck()` works
 
 **XXXXX ADD THE FEATURE OF `scopemustmatch` AND `limitmustmatch` IN OPREQ**
@@ -410,8 +433,6 @@ END FUNC mergeCaplists()
 
 # `authz_get()` for the front-end
 
-It is possible that the front-end code needs to restructure its menu options and screens based on the current user's qualified capabilities. For this purpose, that code may require to inspect the effective `caplist` which is stored in the cache of the server-side code and restructure its menus and screens.
-
-Therefore, the front-end code may need a web service call which will return the current user's effective `caplist`. The server-side code to do this is what has been documented in `cacheGet()` above.
+In most business applications, the front-end code needs to restructure its menu options and screens based on the current user's qualified capabilities. For this purpose, that code may require to inspect the user's effective `caplist` and restructure its menus and screens. Therefore, the front-end code may need a web service call which will return the current user's effective `caplist`. The server-side code to generate and pull out the effective `caplist` for a user has been documented in `cacheGet()` above.
 
 The application code may then implement a simple web service call, called `authz_get()` which will accept no parameters, but will look at the current user's identity from the JWT, call `cacheGet()` and return the result. This call will succeed for all valid users, even though the `caplist` may be an empty array in the extreme case.
