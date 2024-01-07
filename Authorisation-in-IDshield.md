@@ -159,12 +159,12 @@ The function will take one parameter, `opreq`, and will return *(i)* a boolean t
 The function will also take a boolean called `trace` which, if `true`, will return a trace of the capability-matching sequence. The pseudo-code uses two functions `traceinit()` and `traceappend()` which will only do something if `trace` is `true`.
 
 ```
-func authzCheck(opreq, trace)
+FUNC authzCheck(opreq, trace)
         returns permitted bool
                 caplist   MatchingCaplist_t
                 tracedata AuthzChk_tracedata_t
 
-    traceinit()
+    traceinit(tracedata)
 
     thiscaplist=cacheGet(opreq.user, trace)    // see later sections for cacheGet() spec
     traceappend("caplist:", thiscaplist)
@@ -238,7 +238,7 @@ func authzCheck(opreq, trace)
         traceappend("operation denied")
         return "false", empty matchingcaps array and optional tracelist
     endif
-end func AuthzCheck()
+END FUNC AuthzCheck()
 ```
 **XXXXX ADD THE FEATURE OF `scopemustmatch` AND `limitmustmatch` IN OPREQ**
 
@@ -326,9 +326,9 @@ A function to encapsulate this merging of various `groupcaps` with the user's `u
 The function may look something like this:
 
 ```
-func cacheGet(userID string, trace bool)
+FUNC cacheGet(userID string, trace bool)
         returns effectiveCaplist caplist
-                traceinfo trace_t
+                tracedata AuthzChk_tracedata_t
 
     if caplist is not there in the cache or if it has expired then
         traceappend("caplist cache miss, loading from backing store")
@@ -339,7 +339,7 @@ func cacheGet(userID string, trace bool)
         if this user is a member of groups, then
             for each thisgroup of which userID is a member do
                 call capgroup_getall(thisgroup) to load groupcaps of the group
-                mergeCaplists(effectiveCaplist, thisgroup.groupcaps.caplist, trace, &traceinfo)
+                mergeCaplists(effectiveCaplist, thisgroup.groupcaps.caplist, trace, &tracedata)
                 traceappend("merged groupcaps from", groupname)
             endfor
         else
@@ -359,8 +359,7 @@ func cacheGet(userID string, trace bool)
 end func cacheGet()
 
 
-func mergeCaplists(effectiveCaplist *caplist_t, groupCaplist *caplist_t, trace bool, traceinfo *trace_t)
-
+FUNC mergeCaplists(effectiveCaplist *caplist_t, groupCaplist *caplist_t, trace bool, tracedata AuthzChk_tracedata_t)
     traceappend("ENTRY: effectiveCaplist: ", effectiveCaplist)
 
     for each gQCap in groupCaplist do
@@ -406,7 +405,7 @@ func mergeCaplists(effectiveCaplist *caplist_t, groupCaplist *caplist_t, trace b
     traceappend("RETURN: effectiveCaplist: ", effectiveCaplist)
     // no return value required, because effectiveCaplist is pass-by-ref
     // and is updated by mergeCaplists()
-end func mergeCaplists()
+END FUNC mergeCaplists()
 ```
 
 # `authz_get()` for the front-end
