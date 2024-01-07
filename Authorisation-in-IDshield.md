@@ -360,7 +360,7 @@ end func cacheGet()
 
 
 FUNC mergeCaplists(effectiveCaplist *caplist_t, groupCaplist *caplist_t, trace bool, tracedata AuthzChk_tracedata_t)
-    traceappend("ENTRY: effectiveCaplist: ", effectiveCaplist)
+    traceappend("ENTRY: mergeCaplists(): effectiveCaplist: ", effectiveCaplist)
 
     for each gQCap in groupCaplist do
         traceappend("Now processing qQCap", gQCap)
@@ -384,7 +384,7 @@ FUNC mergeCaplists(effectiveCaplist *caplist_t, groupCaplist *caplist_t, trace b
                     endif
                 endfor
             endif  // gQCap.cap does not exist in effectiveCaplist
-        else    // i.e. gQCap.cap is nil, which means it merges with all eQCap entries
+        else    // i.e. gQCap.cap is nil, which means gQCap merges with all eQCap entries
             for each eQCap from effectiveCaplist do
                 traceappend("-- scanning and processing open gQCap now", qQCap)
                 for each entry in gQCap.scope
@@ -402,7 +402,7 @@ FUNC mergeCaplists(effectiveCaplist *caplist_t, groupCaplist *caplist_t, trace b
             endfor
         endif   // qcap.cap is not nil
     end for
-    traceappend("RETURN: effectiveCaplist: ", effectiveCaplist)
+    traceappend("RETURN: mergeCaplists(): effectiveCaplist: ", effectiveCaplist)
     // no return value required, because effectiveCaplist is pass-by-ref
     // and is updated by mergeCaplists()
 END FUNC mergeCaplists()
