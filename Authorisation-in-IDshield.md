@@ -194,7 +194,44 @@ It must be remembered that IDshield does not guarantee any sequence in which qua
 * capabilities must not be programmed into any system which can yield ambiguous results.
 * As far as possible, the `opreq` must specify only one raw capability in its `capsneeded` array. This reduces the chances of conflicting constraints from multiple capabilities.
 
-This is why a careful design of the authorisation architecture is required for any application. IDshield is a framework; ambiguous authorisation rules will generate ambiguous results under some circumstances. Either the authorisation rules must be designed to eliminate such ambiguous results, or the application code must be designed with its own internal rules to resolve such ambiguities.
+This is why a careful design of the authorisation architecture is required for any application. IDshield is a framework; ambiguous authorisation rules will generate ambiguous results under some circumstances. Either the authorisation rules must be designed to eliminate such ambiguous results, or the application code must be extended to detect and resolve such ambiguities when they arise.
+
+# Mandatory checks
+
+Under certain circumstances, if care is not taken with capability assignments and constraints, then some constraints may be ignored or bypassed in the authorisation checks performed by `AuthzCheck()`. For instance, if there is a parameter in the `opreq` which specifies a `scope` constraint, then any capability which has a different value for that constraint will not match. However, it is possible that there could be an entirely different qualified capability for an overlapping raw capability which has a loose set of constraints, and it will match a wide range of `opreq` parameters.
+
+For example, these are two qualified capabilities as follows:
+```
+(vouchereditfull,   scope:(branch: "//zone/northzone/up"), limit:(amt: 20000)
+(vouchereditnodate, scope:(dept: "//dept/manufacturing"))
+```
+In this case, let us assume that a careless assignment of the second qualified capability to a `groupcaps` of a group has resulted in this qualified capability appearing in the effective `caplist` of all users. If a voucher edit is attempted by this user, it is possible that the `opreq` will contain
+``` json
+    "capsneeded": ["vouchereditfull", "vouchereditnodate"]
+    "limit": {
+        "amt": 35045
+    }
+```
+which means that we're looking for any qualified capability of type `vouchereditfull` or `vouchereditnodate` which allows me to edit the voucher whose `amt` is `35045`. This `opreq` will certainly fail the first qualified capability, but will match the second, and `AuthzCheck()` will say that the operation can go ahead. The `opreq` says that it's looking for a clearance for the `amt` of `35045`, but the second qualified capability does not have an `amt` limit constraint at all, therefore the will let the request go through.
+
+To begin with, this is an example of poor authorisation architecture; there should have been no blanket open-ended qualified capability in the system of this kind:
+```
+(vouchereditnodate, scope:(dept: "//dept/manufacturing"))
+```
+if it is well understood that the limit amount is an important attribute for authorizing a voucher edit. But supposing that such weaknesses have been allowed to enter the architecture, there is a mechanism in IDshield to tighten the gaps. It is possible to specify in the `opreq` that a specific constraint must have a match with its corresponding field in a qualifying capability to regard it as a positive match. In other words, the `opreq` may say that the `(limit:(amt: 35045))` must match against the `amt` constraint of a qualified capability before that capability will be deemed to satisfy the `opreq` conditions. If this is enforced, then the following capability:
+```
+(vouchereditnodate, scope:(dept: "//dept/manufacturing"))
+```
+will automatically be ignored, because it does not have an `amt` constraint in its `limit` block.
+
+In order to do this, the `opreq` structure is extended to add a `limitmandatory` and a `scopemandatory` block.
+``` json
+    "capsneeded": ["vouchereditfull", "vouchereditnodate"]
+    "limitmandatory": {
+        "amt": 35045
+    }
+```
+In addition, the `opreq` could have included a `limit` block and a `scope` block as always, whose terms would not be mandatory. But now that `amt` appears in the `limitmandatory` block, the matching engine will discard all qualified capabilities which do not have an `amt` constraint, and therefore the final result which emerges out of `AuthzCheck()` will only have capabilities which all have an `amt` constraint and whose limits are higher than the amount given in the `opreq`.
 
 # How `AuthzCheck()` works
 
