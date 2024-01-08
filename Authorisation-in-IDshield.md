@@ -181,11 +181,12 @@ and `AuthzCheck()` returns two qualified capabilities which match the request:
 ```
 The first capability allows the user to view all sales data of Japan, across all product categories. The second capability allows the user to view recent sales data without any geography limits, but only for pharmaceutical products. Which subset of data will the appplication show to the user here? Will the application pull out
 * only the Japan data with unrestricted access in the time axis,
-* only the recent pharma products data, or
+* only the recent pharma products data across territories, or
 * only the recent pharma products data for Japan?
+
 Additional logic is required in the application code, outside the purview of IDshield, to resolve this.
 
-When a single raw capability defines access to a request, then ambiguities do not arise. But when a set of overlapping capabilities is returned for an operation request, IDshield prescribes no easy way to merge them to form an equivalent single capability. It is up to the application code to decide what approach to take to resolve this situation and proceed. As far as IDshield is concerned, its resolving algorithm has worked correctly and the authorisation rules defined in its data store have thrown up a set of results. When we examine the result, we may see an ambiguous result with conflicting constraints.
+When a single raw capability defines access to a request, then ambiguities do not arise, because the `caplist` returns only one qualified capability. But when a set of overlapping capabilities is returned for an operation request, IDshield prescribes no easy way to merge them to form an equivalent single capability. It is up to the application code to decide what approach to take to resolve this situation and proceed. As far as IDshield is concerned, its resolving algorithm has worked correctly and the authorisation rules defined in its data store have thrown up a set of results. When we examine the result, we may see an ambiguous result with conflicting constraints.
 
 It must be remembered that IDshield does not guarantee any sequence in which qualified capabilities are scanned to match against the `opreq`. IDshield strongly recommends that such capabilities must not be programmed into any system which can yield ambiguous results. This is why a careful design of the authorisation architecture is required for any application. IDshield is a framework; it does not guarantee unambiguous results under all circumstances. Either the authorisation rules must be designed to eliminate such ambiguous results, or the application code must be designed with its own internal rules to resolve such ambiguities. We strongly recommend the former.
 
