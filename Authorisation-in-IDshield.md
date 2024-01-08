@@ -166,14 +166,26 @@ In other words, these two capabilities both allow the user to edit vouchers, but
 
 In this sort of scenario, the application code will need to cycle through all the qualified capabilities returned by `AuthzCheck()` and proceed with the operation only if there is a qualified capability which ticks all the checkboxes of the operation. In other words, there is processing to be done in the application code after `AuthzCheck()` returns its verdict to remove ambiguity. In the worst case, the ambiguity may not be easy to resolve.
 
-A second, more complex case is given below. This is a case where a user wishes to see sales data, and `AuthzCheck()` returns two qualified capabilities:
-```
-(rawcap=salesdataview,   scope:(zone, "//regions/asia/japan")
-(rawcap=salesdataview,   scope:(producttype, "//prod/chemicals/pharma")
-```
-The first capability allows the user to view all sales data of Japan, across all product categories. The second capability allows the user to view all sales data without any geography limits, but only for pharmaceutical products. Which subset of data will the appplication show to the user here? Additional logic is required in the application code, outside the purview of IDshield, to resolve this.
+A second, more complex case is given below. This is a case where a user wishes to see sales data, and the system has two raw capabilities which control access to sales data viewing:
+* `salesdataviewfull`: for viewing all sales data over time
+* `salesdataviewrecent`: for viewing sales data only for the last month
 
-When a set of capabilities is returned for an operation request, IDshield prescribes no easy way to merge them to form an equivalent single capability. It is up to the application code to decide what approach to take to resolve this situation and proceed. As far as IDshield is concerned, its resolving algorithm has worked correctly and the authorisation rules defined in its data store have thrown up a set of results. When we examine the result, we see an ambiguous result with conflicting constraints.
+Suppose that `opreq` had specified
+```
+"capsneeded": ["salesdataviewfull", "salesdataviewrecent"]
+```
+and `AuthzCheck()` returns two qualified capabilities which match the request:
+```
+(rawcap=salesdataviewfull,     scope:(zone, "//regions/asia/japan")
+(rawcap=salesdataviewrecent,   scope:(producttype, "//prod/chemicals/pharma")
+```
+The first capability allows the user to view all sales data of Japan, across all product categories. The second capability allows the user to view recent sales data without any geography limits, but only for pharmaceutical products. Which subset of data will the appplication show to the user here? Will the application pull out
+* only the Japan data with unrestricted access in the time axis,
+* only the recent pharma products data, or
+* only the recent pharma products data for Japan?
+Additional logic is required in the application code, outside the purview of IDshield, to resolve this.
+
+When a single raw capability defines access to a request, then ambiguities do not arise. But when a set of overlapping capabilities is returned for an operation request, IDshield prescribes no easy way to merge them to form an equivalent single capability. It is up to the application code to decide what approach to take to resolve this situation and proceed. As far as IDshield is concerned, its resolving algorithm has worked correctly and the authorisation rules defined in its data store have thrown up a set of results. When we examine the result, we may see an ambiguous result with conflicting constraints.
 
 It must be remembered that IDshield does not guarantee any sequence in which qualified capabilities are scanned to match against the `opreq`. IDshield strongly recommends that such capabilities must not be programmed into any system which can yield ambiguous results. This is why a careful design of the authorisation architecture is required for any application. IDshield is a framework; it does not guarantee unambiguous results under all circumstances. Either the authorisation rules must be designed to eliminate such ambiguous results, or the application code must be designed with its own internal rules to resolve such ambiguities. We strongly recommend the former.
 
