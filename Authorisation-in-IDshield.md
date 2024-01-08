@@ -150,28 +150,32 @@ The matching operation will return the list of matching elements from the `capli
 
 The application code which called `AuthzCheck()` will now scan the entries returned, and will apply any constraints indicated by them. For instance, two users may attempt a `voucherview` operation, but one user may have a qualified capability with `"scope": [{"region": "N"}]` and the other user may not have any `"region"` constraint. In that case, the business logic will receive the matching capabilities list from `AuthzCheck()`, and in the first user's case, will see the `"region"` constraint, and will pull out only the matching subset of vouchers to show the user. In the second user's case, the business logic must query the database and pull out all vouchers which exist, since there is no visibility constraint. This is to be done *by the business logic*, not by the authorisation module.
 
-# Ambiguities and mandatory constraints
+# Ambiguities in authorisation decisions
 
-There is one ambiguity possible in the scheme described till now. It's possible that a user attempts to do a voucher edit, and `AuthzCheck()` returns a thumbs-up, but with two qualified capabilities:
+If the capabilities are not planned carefully in a well designed authorisation architecture, then ambiguities are possible in the authorisation process, not due to a flaw in IDshield but in the way rules are defined in it.
+
+It's possible that a user attempts to do a voucher edit, and `AuthzCheck()` returns a thumbs-up, but with two qualified capabilities:
 
 ```
-(rawcap=vouchereditnodate, limit:(amount,250,000))
-(rawcap=vouchereditfull,   limit:(amount,100,000))
+(rawcap=vouchereditnodate, limit:(amount,250000))
+(rawcap=vouchereditfull,   limit:(amount,100000))
 ```
-In other words, these two capabilities both allow the user to edit vouchers, but one allows him to edit vouchers of a higher value, as long as date edit is not attempted, and the second capability sets a lower value limit but allows edit of all fields, including the date. What will the business application do in the following cases:
+In other words, these two capabilities both allow the user to edit vouchers, but one allows him to edit vouchers of a higher value as long as date edit is not attempted (`vouchereditnodate`), and the second capability sets a lower value limit but allows edit of all fields (`vouchereditfull`), including the date. What will the business application do in the following cases:
 * the user wants to update the date too, and the voucher's value is 150,000
 * the user does not want to edit the date, and the voucher's value is 150,000
 
-In this sort of scenario, the application code will need to cycle through all the qualified capabilities returned by `AuthzCheck()` and proceed with the operation only if there is a qualified capability which fulfils all the tickboxes of the operation. In other words, there is processing to be done in the application code after `AuthzCheck()` returns its verdict. In the worst case, the ambiguity may not be easy to resolve.
+In this sort of scenario, the application code will need to cycle through all the qualified capabilities returned by `AuthzCheck()` and proceed with the operation only if there is a qualified capability which ticks all the checkboxes of the operation. In other words, there is processing to be done in the application code after `AuthzCheck()` returns its verdict to remove ambiguity. In the worst case, the ambiguity may not be easy to resolve.
 
 A second, more complex case is given below. This is a case where a user wishes to see sales data, and `AuthzCheck()` returns two qualified capabilities:
 ```
 (rawcap=salesdataview,   scope:(zone, "//regions/asia/japan")
 (rawcap=salesdataview,   scope:(producttype, "//prod/chemicals/pharma")
 ```
-The first capability allows the user to view all sales data of Japan, across all product categories. The second capability allows the user to view all sales data without any geography limits, but only for pharmaceutical products.
+The first capability allows the user to view all sales data of Japan, across all product categories. The second capability allows the user to view all sales data without any geography limits, but only for pharmaceutical products. Which subset of data will the appplication show to the user here? Additional logic is required in the application code, outside the purview of IDshield, to resolve this.
 
-When a set of capabilities are returned for an operation request, IDshield prescribes no easy way to merge them to form an equivalent capability. It is up to the application code to decide what approach to take to resolve this response and proceed. As far as IDshield is concerned, the authorisation rules inserted into its data store have thrown up an ambiguous result with conflicting constraints. IDshield strongly recommends that such authorisation capabilities must not be programmed into any system. This is why a careful design of the authorisation architecture is required for any application. IDshield is a framework; it does not guarantee unambiguous results under all circumstances. Either the authorisation rules must be designed to eliminate such ambiguous results, or the application code must be designed with its own internal rules to resolve such ambiguities. We strongly recommend the former.
+When a set of capabilities is returned for an operation request, IDshield prescribes no easy way to merge them to form an equivalent single capability. It is up to the application code to decide what approach to take to resolve this situation and proceed. As far as IDshield is concerned, its resolving algorithm has worked correctly and the authorisation rules defined in its data store have thrown up a set of results. When we examine the result, we see an ambiguous result with conflicting constraints.
+
+It must be remembered that IDshield does not guarantee any sequence in which qualified capabilities are scanned to match against the `opreq`. IDshield strongly recommends that such capabilities must not be programmed into any system which can yield ambiguous results. This is why a careful design of the authorisation architecture is required for any application. IDshield is a framework; it does not guarantee unambiguous results under all circumstances. Either the authorisation rules must be designed to eliminate such ambiguous results, or the application code must be designed with its own internal rules to resolve such ambiguities. We strongly recommend the former.
 
 # How `AuthzCheck()` works
 
