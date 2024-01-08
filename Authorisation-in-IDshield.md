@@ -212,8 +212,11 @@ FUNC AuthzCheck(opreq, trace)
 
     traceinit(tracedata)
 
-    thiscaplist=cacheGet(opreq.user, trace)    // see later sections for cacheGet() spec
+    thiscaplist, cacheGetTracedata = cacheGet(opreq.user, trace)    // see later sections for cacheGet() spec
     traceappend("caplist:", thiscaplist)
+    if cacheGetTracedata is not nil then
+        traceappend("cacheGet(): ", cacheGetTracedata)
+    endif
 
     matchingcaps = []     // empty array of qualified capabilities
     for each qualifiedcap in thiscaplist do
@@ -376,6 +379,7 @@ FUNC cacheGet(userID string, trace bool)
         returns effectiveCaplist caplist
                 tracedata AuthzChk_tracedata_t
 
+    traceappend("ENTRY: cacheGet():", userID)
     if caplist is not there in the cache or if it has expired then
         traceappend("caplist cache miss, loading from backing store")
         call capuser_getall(userID) to load the users usercaps from backing store
@@ -397,11 +401,8 @@ FUNC cacheGet(userID string, trace bool)
         traceappend("caplist cache hit, expiry timestamp XXX")
     endif
 
-    if trace == false then
-        return effectiveCaplist, nil
-    else
-        return effectiveCaplist, trace
-    endif
+    traceappend("EXIT: cacheGet()")
+    return effectiveCaplist, (trace == true) ? tracedata : nil
 end func cacheGet()
 
 
